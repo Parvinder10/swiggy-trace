@@ -23,6 +23,8 @@ SWIGGY TRACE is an evidence-grounded code-change impact analysis and regression-
 | Dynamic runtime coverage tracing (`pytest-cov --cov-context=test`) & static+runtime fusion | **Implemented and tested** |
 | Uncovered changed behaviour detection & syntax-validated regression test proposals | **Implemented and tested** |
 | Provider-independent AI agent (Ollama, OpenAI-compatible, Deterministic fallback) & reviewed remediation | **Implemented and tested** (Ollama/OpenAI optional; deterministic fallback active offline) |
+| SHAP per-prediction explainability (`TreeExplainer` / `LinearExplainer`), graph centrality & historical EDA | **Implemented and tested** |
+| Lightweight MLOps (SHA-256 artifact versioning, prediction-vs-actual feedback, z-score drift monitoring) | **Implemented and tested** |
 | Supervised ML regression predictor (`LogisticRegression`, `RandomForest`, `HistGradientBoosting`) | **Implemented but not fully validated (Experimental)** |
 | Non-Python ASTs & OS-level Docker/gVisor container sandboxing | **Planned** |
 

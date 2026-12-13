@@ -101,11 +101,31 @@ def main() -> None:
             ),
         )
 
+        # 3. Synthetic delivery-fee regression run executed
+        r3 = orch.start_analysis(
+            AnalyzeRequest(
+                repo_id="synthetic-swiggy-demo",
+                scenario_id="delivery-fee-regression",
+                model_name="random_forest",
+            )
+        )
+        rec3 = [p.test_nodeid for p in r3.predictions if p.recommended_for_run]
+        r3_done = orch.submit_approval(
+            r3.run_id,
+            ApprovalRequest(
+                approved_tests=rec3,
+                reviewer="staff-engineer",
+                decision="APPROVE",
+                notes="Pre-captured delivery-fee regression demo run",
+            ),
+        )
+        mlops_snapshot = get_mlops_overview(artifacts_dir=ML_ARTIFACTS_DIR, audit_dir=Path(tmp))
+
     payload = {
         "repositories": repo_list,
         "commitsByRepo": commits_by_repo,
         "scenarios": list_curated_scenarios(SYNTHETIC_REPO_PATH),
-        "runs": [r1_done.model_dump(), r2_done.model_dump()],
+        "runs": [r1_done.model_dump(), r2_done.model_dump(), r3_done.model_dump()],
         "mlReport": {
             "real_report": real_report,
             "real_provenance": real_prov,
@@ -114,7 +134,7 @@ def main() -> None:
         "repoTrees": repo_trees,
         "repoFiles": repo_files,
         "historicalEda": compute_historical_eda(),
-        "mlopsOverview": get_mlops_overview(artifacts_dir=ML_ARTIFACTS_DIR),
+        "mlopsOverview": mlops_snapshot,
     }
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote {out_path} ({out_path.stat().st_size} bytes)")

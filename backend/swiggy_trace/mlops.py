@@ -170,18 +170,30 @@ def _compute_drift_summary(
     }
 
 
+def load_verified_feedback_rows(
+    audit_dir: Path = AUDIT_LOG_DIR,
+) -> List[Dict[str, Any]]:
+    """Load strictly verified PASSED/FAILED feedback rows (never SKIPPED/ERROR/unverified)."""
+    fb_path = audit_dir / "feedback_log.jsonl"
+    if not fb_path.exists():
+        return []
+    rows: List[Dict[str, Any]] = []
+    for line in fb_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        if rec.get("actual_status") in ("PASSED", "FAILED"):
+            rows.append(rec)
+    return rows
+
+
 def get_mlops_overview(
     artifacts_dir: Path = ML_ARTIFACTS_DIR,
     audit_dir: Path = AUDIT_LOG_DIR,
     dataset_dir: Path = REAL_DATASET_DIR,
 ) -> Dict[str, Any]:
     """Return unified MLOps status: artifact versions, experiment runs, prediction-vs-actual, and drift."""
-    fb_path = audit_dir / "feedback_log.jsonl"
-    live_rows: List[Dict[str, Any]] = []
-    if fb_path.exists():
-        for line in fb_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                live_rows.append(json.loads(line))
+    live_rows = load_verified_feedback_rows(audit_dir=audit_dir)
 
     tp = sum(1 for r in live_rows if r["risk_tier"] in ("HIGH", "MEDIUM") and r["actual_fail"] == 1)
     fp = sum(1 for r in live_rows if r["risk_tier"] in ("HIGH", "MEDIUM") and r["actual_fail"] == 0)

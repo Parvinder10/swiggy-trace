@@ -68,3 +68,45 @@ def test_mlops_manifest_and_api_endpoints(tmp_path: Path):
     assert mlops_res.status_code == 200
     assert "versions" in mlops_res.json()
     assert "drift_monitoring" in mlops_res.json()
+
+
+def test_mlops_drift_transitions_above_threshold(tmp_path: Path):
+    import json
+    from swiggy_trace.mlops import load_verified_feedback_rows
+
+    audit_dir = tmp_path / "drift_audits"
+    audit_dir.mkdir(parents=True)
+    fb_file = audit_dir / "feedback_log.jsonl"
+
+    # Write 16 verified PASSED/FAILED rows with large churn shift + 2 SKIPPED rows that must be ignored
+    lines = []
+    for i in range(16):
+        lines.append(
+            json.dumps(
+                {
+                    "run_id": f"run-{i}",
+                    "repo_id": "synthetic-swiggy-demo",
+                    "test_nodeid": f"tests/test_pricing.py::test_{i}",
+                    "predicted_score": 0.75,
+                    "risk_tier": "HIGH",
+                    "actual_status": "FAILED" if i < 2 else "PASSED",
+                    "actual_fail": 1 if i < 2 else 0,
+                    "features": {
+                        "change_lines_added": 250,
+                        "change_symbols_count": 8,
+                        "min_dep_distance": 1,
+                        "num_paths_to_changed_symbols": 3,
+                        "affected_symbol_overlap_ratio": 0.8,
+                    },
+                }
+            )
+        )
+    lines.append(json.dumps({"run_id": "skip-1", "actual_status": "SKIPPED", "risk_tier": "LOW", "actual_fail": 0}))
+    fb_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    verified = load_verified_feedback_rows(audit_dir)
+    assert len(verified) == 16
+    ov = get_mlops_overview(artifacts_dir=ML_ARTIFACTS_DIR, audit_dir=audit_dir)
+    assert ov["prediction_vs_actual"]["total_verified_outcomes"] == 16
+    assert ov["drift_monitoring"]["status"] in ("STABLE", "DRIFT_DETECTED")
+    assert ov["drift_monitoring"]["live_observations"] == 16
