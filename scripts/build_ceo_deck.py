@@ -744,39 +744,65 @@ def build_deck() -> Path:
         txt(s11, bx + 0.16, 1.66, bw - 0.3, 0.28, bt, font=FONT_BODY, size=11, bold=True)
         txt(s11, bx + 0.16, 1.98, bw - 0.3, 0.44, bd, font=FONT_BODY, size=9.6)
 
-    txt(s11, 0.78, 2.95, 5.6, 0.32, "What success looks like (Proposed targets)", font=FONT_HEAD, size=14, bold=True)
+    txt(s11, 0.78, 2.75, 5.6, 0.30, "What success looks like (Proposed targets)", font=FONT_HEAD, size=13.5, bold=True)
     paras(
         s11,
         0.78,
-        3.38,
+        3.12,
         5.6,
-        3.2,
+        2.75,
         [
             ("Catch >=90% of regressions:", "Flagged tests catch at least 9 of 10 failing PRs caught by full CI."),
             ("Save >=40% test volume:", "Measured as 1 - (approved tests run / total suite tests) across shadow PRs."),
-            ("Under 10 seconds per PR:", "AST parse, graph trace, and evidence snippets ready before reviewer opens diff."),
+            ("Under 10 seconds per PR:", "AST + coverage trace and evidence ready before reviewer opens diff."),
             ("Zero security leaks:", "All sandbox runs isolated with zero unredacted secret findings."),
         ],
-        size=10.8,
-        space_after=9,
+        size=10.3,
+        space_after=7,
     )
 
-    vline(s11, 6.65, 2.95, 3.65, color=HAIRLINE)
+    vline(s11, 6.65, 2.75, 3.05, color=HAIRLINE)
 
-    txt(s11, 6.95, 2.95, 5.6, 0.32, "When we stop the pilot", font=FONT_HEAD, size=14, color=RED_INK, bold=True)
+    txt(s11, 6.95, 2.75, 5.6, 0.30, "When we stop the pilot", font=FONT_HEAD, size=13.5, color=RED_INK, bold=True)
     paras(
         s11,
         6.95,
-        3.38,
+        3.12,
         5.6,
-        3.2,
+        2.75,
         [
-            ("Missed failures exceed 5%:", "If AST triage misses more than 5% of failing PRs in shadow mode, stop selective skipping."),
-            ("Flaky suites above 25%:", "If over a quarter of failures are nondeterministic, fix test stability before training ML."),
-            ("Heavy dynamic/non-Python code:", "Defer services written in Go/JS/Java or relying on runtime reflection without coverage hooks."),
+            ("Missed failures exceed 5%:", "If AST+cov triage misses >5% of failing PRs in shadow mode, halt selective skipping."),
+            ("Flaky suites above 25%:", "If over a quarter of failures are nondeterministic, fix test stability first."),
+            ("Heavy non-Python code:", "Defer services written in Go/JS/Java until multi-language parsers exist."),
         ],
-        size=10.8,
-        space_after=11,
+        size=10.3,
+        space_after=8,
+    )
+
+    rect(s11, 0.78, 5.95, 11.77, 0.92, fill_color=PORCELAIN, line_color=HAIRLINE, line_pt=0.8)
+    rect(s11, 0.78, 5.95, 0.08, 0.92, fill_color=EUCALYPTUS)
+    txt(
+        s11,
+        1.02,
+        6.03,
+        11.3,
+        0.25,
+        "Illustrative Business Impact (Assumed · 20-engineer pilot squad, ~300 PRs/month)",
+        font=FONT_BODY,
+        size=10.2,
+        bold=True,
+        color=CHARCOAL,
+    )
+    txt(
+        s11,
+        1.02,
+        6.32,
+        11.3,
+        0.48,
+        "Hours saved: ~100 eng hrs/mo (~20 min saved/PR on triage & debug)  ·  Cost & IP control: Fixed HP Z workstation CapEx vs. recurring cloud token spend, zero code leaves VPC  ·  Time to ship: >=40% smaller CI test runs cut pre-merge wait cycles.",
+        font=FONT_BODY,
+        size=9.6,
+        color=MUTED,
     )
 
     # ---------------------------------------------------------
@@ -811,9 +837,9 @@ def build_deck() -> Path:
     )
 
     steps = [
-        ("01", "Add coverage hooks", "Collect per-test pytest-cov data during shadow CI to see dynamic calls."),
-        ("02", "Grow the failure set", "Log >=100 real attributed failures across 10+ repos before re-testing ML."),
-        ("03", "Containerize & auth", "Wrap sandbox execution in Docker/gVisor and add SSO/RBAC."),
+        ("01", "Run shadow pilot", "Deploy AST + pytest-cov + SHAP triage across 2-3 pilot services in CI."),
+        ("02", "Grow the failure set", "Log >=100 real attributed failures across 10+ repos before promoting ML."),
+        ("03", "Containerize & auth", "Wrap sandbox execution in Docker/gVisor and add enterprise SSO/RBAC."),
         ("04", "Trial PlantoOS + HP Z", "Test policy hooks and a local 7B-14B model once shadow recall >=90%."),
     ]
     for i, (num, st, sd) in enumerate(steps):
