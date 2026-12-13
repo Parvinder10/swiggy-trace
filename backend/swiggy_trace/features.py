@@ -104,9 +104,9 @@ def build_features_for_test(
     )
 
     stats = historical_stats.get(test.test_nodeid, {})
-    hist_fail_rate = float(stats.get("fail_rate", 0.05))
+    hist_fail_rate = float(stats.get("fail_rate", 0.0))
     hist_streak = int(stats.get("recent_streak", 0))
-    avg_dur = float(stats.get("avg_duration_ms", 12.0))
+    avg_dur = float(stats.get("avg_duration_ms", 10.0))
 
     touches_sig_or_ret = int(any(fc.diff_touches_signature_or_return for fc in file_changes))
     touches_const = int(any(fc.diff_touches_constants for fc in file_changes))

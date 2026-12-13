@@ -21,11 +21,12 @@ frontend/dist/
 audit_logs/
 *.log
 
-# OS / IDE
+# OS / IDE / Office temp locks
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+~$*
 
 # Note: data/real_repos/ contains cloned third-party OSS repos used for local extraction.
 # Exclude cloned external repos from commits to keep the repository lightweight.

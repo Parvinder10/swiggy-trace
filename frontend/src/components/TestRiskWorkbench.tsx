@@ -238,10 +238,15 @@ export const TestRiskWorkbench: React.FC<Props> = ({
           <div className="pane-header">
             <h3 className="pane-title">
               <FileSearch size={15} color="#FC8019" />
-              Evidence Panel
+              Evidence &amp; Coverage Panel
             </h3>
             {activePred && (
-              <div style={{ display: "flex", gap: 6 }}>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {activePred.runtime_coverage_hit && (
+                  <span className="chip chip-success">
+                    pytest-cov: {activePred.runtime_covered_lines} line(s)
+                  </span>
+                )}
                 <span className="chip chip-orange">{activePred.scoring_basis}</span>
                 <span className="chip">{activePred.confidence_level}</span>
               </div>
@@ -329,6 +334,47 @@ export const TestRiskWorkbench: React.FC<Props> = ({
                     </span>
                   </div>
                 </div>
+
+                {run.coverage_summary?.collected && (
+                  <div className="banner banner-orange">
+                    <div>
+                      <strong>Runtime Coverage (pytest-cov):</strong>{" "}
+                      {run.coverage_summary.changed_line_coverage_pct.toFixed(1)}% of changed lines covered (
+                      {run.coverage_summary.covered_changed_lines_count}/
+                      {run.coverage_summary.total_changed_lines_checked}).
+                      {run.coverage_summary.uncovered_symbols.length > 0 && (
+                        <span>
+                          {" "}
+                          Uncovered symbol(s):{" "}
+                          {run.coverage_summary.uncovered_symbols.map((u) => u.symbol_id).join(", ")}.
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {run.proposed_tests && run.proposed_tests.length > 0 && (
+                  <div>
+                    <div className="kpi-label" style={{ marginBottom: 4 }}>
+                      Proposed Regression Tests ({run.proposed_tests.length})
+                    </div>
+                    {run.proposed_tests.map((pt) => (
+                      <div key={pt.proposal_id} style={{ marginBottom: 8 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, marginBottom: 3 }}>
+                          <span className="mono" style={{ fontWeight: 600 }}>
+                            {pt.suggested_test_file}::{pt.test_name}
+                          </span>
+                          <span className={`chip ${pt.syntax_valid ? "chip-orange" : "chip-error"}`}>
+                            {pt.syntax_valid ? "AST valid · needs approval" : "syntax error"}
+                          </span>
+                        </div>
+                        <pre className="code-block" style={{ maxHeight: 120, overflowY: "auto" }}>
+                          {pt.code}
+                        </pre>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <div>
                   <div className="kpi-label" style={{ marginBottom: 6 }}>

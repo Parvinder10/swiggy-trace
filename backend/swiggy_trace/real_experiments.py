@@ -8,8 +8,6 @@ from typing import Any, Dict, List, Tuple
 
 import joblib
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
     brier_score_loss,
@@ -19,8 +17,6 @@ from sklearn.metrics import (
     recall_score,
 )
 from sklearn.model_selection import GroupKFold
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 
 from swiggy_trace.config import ML_ARTIFACTS_DIR
 from swiggy_trace.features import (
@@ -30,6 +26,11 @@ from swiggy_trace.features import (
     compute_deterministic_dependency_score,
     compute_historical_baseline,
     compute_hybrid_score,
+)
+from swiggy_trace.ml_metrics import (
+    compute_calibration_bins,
+    compute_ranking_metrics_at_k,
+    make_classifier,
 )
 from swiggy_trace.models import FeatureVector
 from swiggy_trace.real_repo_registry import REAL_DATASET_DIR
@@ -79,26 +80,12 @@ def load_real_rows(jsonl_path: Path = REAL_DATASET_DIR / "real_benchmark.jsonl")
 def _ranking_metrics(
     rows: List[RealRow], scores: np.ndarray, ks: Tuple[int, ...] = (3, 5, 10)
 ) -> Dict[str, float]:
-    by_commit: Dict[str, List[Tuple[float, int]]] = {}
-    for r, sc in zip(rows, scores):
-        key = f"{r.repo_id}:{r.commit_sha}"
-        by_commit.setdefault(key, []).append((float(sc), int(r.label_fail)))
-
-    out: Dict[str, float] = {}
-    for k in ks:
-        precs: List[float] = []
-        recs: List[float] = []
-        for pairs in by_commit.values():
-            pos = sum(lbl for _, lbl in pairs)
-            if pos == 0:
-                continue
-            top_k = sorted(pairs, key=lambda x: x[0], reverse=True)[:k]
-            hits = sum(lbl for _, lbl in top_k)
-            precs.append(hits / k)
-            recs.append(hits / pos)
-        out[f"precision_at_{k}"] = round(float(np.mean(precs)), 4) if precs else 0.0
-        out[f"recall_at_{k}"] = round(float(np.mean(recs)), 4) if recs else 0.0
-    return out
+    return compute_ranking_metrics_at_k(
+        [f"{r.repo_id}:{r.commit_sha}" for r in rows],
+        [r.label_fail for r in rows],
+        scores,
+        ks=ks,
+    )
 
 
 def _eval_block(
@@ -124,55 +111,11 @@ def _eval_block(
 
 
 def _calibration_bins(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 5) -> List[Dict[str, Any]]:
-    bins = np.linspace(0.0, 1.0, n_bins + 1)
-    out: List[Dict[str, Any]] = []
-    for i in range(n_bins):
-        lo, hi = float(bins[i]), float(bins[i + 1])
-        mask = (y_prob >= lo) & (y_prob <= hi if i == n_bins - 1 else y_prob < hi)
-        cnt = int(np.sum(mask))
-        out.append(
-            {
-                "bin": f"{lo:.1f}-{hi:.1f}",
-                "count": cnt,
-                "mean_predicted_prob": round(float(np.mean(y_prob[mask])), 4) if cnt else None,
-                "observed_fail_rate": round(float(np.mean(y_true[mask])), 4) if cnt else None,
-            }
-        )
-    return out
+    return compute_calibration_bins(y_true, y_prob, n_bins=n_bins)
 
 
 def _make_model(name: str):
-    if name == "logistic_regression":
-        return Pipeline(
-            [
-                ("scaler", StandardScaler()),
-                (
-                    "clf",
-                    LogisticRegression(
-                        class_weight="balanced",
-                        max_iter=1000,
-                        random_state=42,
-                    ),
-                ),
-            ]
-        )
-    if name == "random_forest":
-        return RandomForestClassifier(
-            n_estimators=150,
-            max_depth=6,
-            min_samples_leaf=4,
-            class_weight="balanced",
-            random_state=42,
-        )
-    if name == "hist_gradient_boosting":
-        return HistGradientBoostingClassifier(
-            max_iter=80,
-            max_depth=4,
-            min_samples_leaf=15,
-            learning_rate=0.06,
-            random_state=42,
-        )
-    raise ValueError(f"Unknown model name: {name}")
+    return make_classifier(name, real_data=True)
 
 
 def _evaluate_suite_on_oof(

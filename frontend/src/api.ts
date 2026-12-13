@@ -150,6 +150,25 @@ export async function approveRun(
   }
 }
 
+export async function approveRemediation(
+  runId: string,
+  payload: {
+    decision: "APPROVE" | "REJECT";
+    reviewer: string;
+    notes: string;
+  }
+): Promise<AnalysisRun> {
+  if (staticMode) {
+    throw new Error(
+      "Remediation sandbox verification requires the local FastAPI backend; static Vercel preview is read-only."
+    );
+  }
+  return requestJson<AnalysisRun>(`/api/runs/${runId}/remediation/approve`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchMlReport(): Promise<CombinedMlReport> {
   try {
     return await requestJson<CombinedMlReport>("/api/ml/report");

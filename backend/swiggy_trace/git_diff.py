@@ -40,6 +40,7 @@ def parse_unified_diff(raw_diff: str, repo_root: Optional[Path] = None) -> List[
     old_line = 0
     new_line = 0
 
+    old_path_hint: Optional[str] = None
     for raw_line in raw_diff.splitlines():
         if raw_line.startswith("diff --git "):
             if current_hunk and current_file:
@@ -48,28 +49,34 @@ def parse_unified_diff(raw_diff: str, repo_root: Optional[Path] = None) -> List[
             if current_file:
                 changes.append(current_file)
                 current_file = None
+            old_path_hint = None
             continue
 
         if raw_line.startswith("--- "):
+            p = raw_line[4:].strip()
+            old_path_hint = p[2:] if p.startswith("a/") else p
             continue
 
         if raw_line.startswith("+++ "):
             path_part = raw_line[4:].strip()
             if path_part.startswith("b/"):
                 path_part = path_part[2:]
-            if path_part == "/dev/null":
+            is_deleted = path_part == "/dev/null"
+            effective_path = old_path_hint if is_deleted else path_part
+            if not effective_path or effective_path == "/dev/null":
                 continue
-            if repo_root is not None and not validate_repo_relative_path(path_part, repo_root):
-                raise ValueError(f"Unsafe diff target path rejected: {path_part}")
+            if repo_root is not None and not validate_repo_relative_path(effective_path, repo_root):
+                raise ValueError(f"Unsafe diff target path rejected: {effective_path}")
             if current_hunk and current_file:
                 current_file.hunks.append(current_hunk)
                 current_hunk = None
-            if current_file and current_file.file_path != path_part:
+            if current_file and current_file.file_path != effective_path:
                 changes.append(current_file)
+            ctype = "deleted" if is_deleted else ("added" if old_path_hint == "/dev/null" else "modified")
             current_file = FileChange(
-                file_path=path_part,
-                service=infer_service_from_path(path_part),
-                change_type="modified",
+                file_path=effective_path,
+                service=infer_service_from_path(effective_path),
+                change_type=ctype,  # type: ignore[arg-type]
             )
             continue
 

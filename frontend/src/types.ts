@@ -134,6 +134,9 @@ export interface TestRiskPrediction {
   ml_failure_prob: number;
   deterministic_score: number;
   hybrid_score: number;
+  fusion_score?: number | null;
+  runtime_covered_lines?: number;
+  runtime_coverage_hit?: boolean;
   scoring_basis: "deterministic_core" | "experimental_ml_assisted" | "synthetic_demo";
   ml_is_experimental: boolean;
   confidence_level: "HIGH" | "MODERATE" | "LOW_UNCERTAIN";
@@ -147,6 +150,66 @@ export interface TestRiskPrediction {
   explanation_reasons: string[];
   uncertainty_note?: string | null;
   recommended_for_run: boolean;
+}
+
+export interface UncoveredChangedSymbol {
+  symbol_id: string;
+  file_path: string;
+  start_line: number;
+  end_line: number;
+  uncovered_lines: number[];
+  reason: string;
+}
+
+export interface CoverageImpactSummary {
+  collected: boolean;
+  timed_out: boolean;
+  duration_ms: number;
+  total_changed_lines_checked: number;
+  covered_changed_lines_count: number;
+  changed_line_coverage_pct: number;
+  uncovered_changed_lines: Record<string, number[]>;
+  uncovered_symbols: UncoveredChangedSymbol[];
+  runtime_hit_tests: Record<string, number>;
+  notes: string;
+}
+
+export interface ProposedRegressionTest {
+  proposal_id: string;
+  target_symbol: string;
+  target_file: string;
+  suggested_test_file: string;
+  test_name: string;
+  rationale: string;
+  code: string;
+  syntax_valid: boolean;
+  status: "PROPOSED_REQUIRES_APPROVAL" | "APPROVED" | "REJECTED";
+}
+
+export interface ProposedRemediation {
+  remediation_id: string;
+  title: string;
+  rationale: string;
+  target_file: string;
+  unified_diff: string;
+  validation_errors: string[];
+  approval_status: "PENDING_REVIEW" | "APPROVED_VERIFIED" | "APPROVED_FAILED" | "REJECTED";
+  reviewer?: string | null;
+  review_notes?: string | null;
+  verification_report?: SandboxExecutionReport | null;
+}
+
+export interface AgentAnalysisPayload {
+  provider_used: "ollama" | "openai_compatible" | "deterministic_fallback";
+  model_id: string;
+  used_external_llm: boolean;
+  grounding_verified: boolean;
+  grounding_warnings: string[];
+  tools_invoked: string[];
+  executive_summary: string;
+  failure_root_cause?: string | null;
+  recommended_actions: string[];
+  proposed_remediation?: ProposedRemediation | null;
 }
 
 export interface SecurityScanReport {
@@ -215,6 +278,9 @@ export interface AnalysisRun {
   predictions: TestRiskPrediction[];
   approval_status: "PENDING" | "APPROVED" | "REJECTED";
   execution_report?: SandboxExecutionReport | null;
+  coverage_summary?: CoverageImpactSummary | null;
+  proposed_tests?: ProposedRegressionTest[];
+  agent_analysis?: AgentAnalysisPayload | null;
   audit_log: AuditEvent[];
   error_message?: string | null;
 }

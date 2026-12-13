@@ -1,14 +1,23 @@
 import React from "react";
-import { FileCheck2, Download, Terminal, Activity } from "lucide-react";
+import { FileCheck2, Download, Terminal, Activity, Bot, ShieldCheck, Play, XCircle } from "lucide-react";
 import type { AnalysisRun } from "../types";
 
 interface Props {
   run: AnalysisRun;
   onExportRun: () => void;
+  onApproveRemediation?: (decision: "APPROVE" | "REJECT") => void;
+  submittingRemediation?: boolean;
 }
 
-export const ExecutionAuditView: React.FC<Props> = ({ run, onExportRun }) => {
+export const ExecutionAuditView: React.FC<Props> = ({
+  run,
+  onExportRun,
+  onApproveRemediation,
+  submittingRemediation = false,
+}) => {
   const exec = run.execution_report;
+  const agent = run.agent_analysis;
+  const rem = agent?.proposed_remediation;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -120,6 +129,108 @@ export const ExecutionAuditView: React.FC<Props> = ({ run, onExportRun }) => {
           )}
         </div>
       </div>
+
+      {agent && (
+        <div className="pane">
+          <div className="pane-header">
+            <h3 className="pane-title">
+              <Bot size={15} color="#FC8019" />
+              AI Agent Analysis &amp; Reviewed Remediation
+            </h3>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <span className="chip chip-orange">
+                {agent.provider_used} ({agent.model_id})
+              </span>
+              <span className={`chip ${agent.grounding_verified ? "chip-success" : "chip-error"}`}>
+                <ShieldCheck size={11} style={{ marginRight: 3 }} />
+                {agent.grounding_verified ? "Citations Verified" : "Grounding Warning"}
+              </span>
+            </div>
+          </div>
+          <div className="pane-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div style={{ fontSize: 13 }}>{agent.executive_summary}</div>
+
+            {agent.failure_root_cause && (
+              <div className="banner banner-error">
+                <strong>Failure Root Cause:</strong> {agent.failure_root_cause}
+              </div>
+            )}
+
+            {agent.recommended_actions.length > 0 && (
+              <ul style={{ margin: "0 0 0 18px", fontSize: 12.5 }}>
+                {agent.recommended_actions.map((act, i) => (
+                  <li key={i}>{act}</li>
+                ))}
+              </ul>
+            )}
+
+            {rem && (
+              <div
+                style={{
+                  border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-sm)",
+                  padding: 12,
+                  background: "var(--bg)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <div>
+                    <strong style={{ fontSize: 13 }}>{rem.title}</strong>
+                    <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{rem.rationale}</div>
+                  </div>
+                  <span
+                    className={`chip ${
+                      rem.approval_status === "APPROVED_VERIFIED"
+                        ? "chip-success"
+                        : rem.approval_status === "PENDING_REVIEW"
+                        ? "chip-orange-solid"
+                        : "chip-error"
+                    }`}
+                  >
+                    {rem.approval_status}
+                  </span>
+                </div>
+
+                <pre className="code-block" style={{ maxHeight: 170, overflowY: "auto" }}>
+                  {rem.unified_diff}
+                </pre>
+
+                {rem.approval_status === "PENDING_REVIEW" && onApproveRemediation && (
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button
+                      className="btn btn-primary"
+                      disabled={submittingRemediation}
+                      onClick={() => onApproveRemediation("APPROVE")}
+                    >
+                      <Play size={13} />
+                      {submittingRemediation ? "Verifying…" : "Approve & Verify Remediation"}
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      disabled={submittingRemediation}
+                      onClick={() => onApproveRemediation("REJECT")}
+                    >
+                      <XCircle size={13} />
+                      Reject
+                    </button>
+                  </div>
+                )}
+
+                {rem.verification_report && (
+                  <div className={`banner ${rem.verification_report.exit_code === 0 ? "banner-success" : "banner-error"}`}>
+                    Sandbox remediation verification exited with code {rem.verification_report.exit_code} (
+                    {rem.verification_report.passed_count} passed, {rem.verification_report.failed_count} failed in{" "}
+                    {rem.verification_report.duration_ms.toFixed(0)} ms).
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="pane">
         <div className="pane-header">

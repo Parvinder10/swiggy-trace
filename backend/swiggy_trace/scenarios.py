@@ -103,6 +103,23 @@ CURATED_SCENARIOS: List[SyntheticScenario] = [
         ],
     ),
     SyntheticScenario(
+        scenario_id="delivery-fee-regression",
+        title="Pricing: Delivery fee per-km surcharge & free-delivery cutoff regression",
+        service="pricing",
+        severity_hint="Controlled regression in compute_delivery_fee_paise -> pricing & checkout",
+        description=(
+            "P5 flagship demo scenario: alters compute_delivery_fee_paise in pricing/calculator.py "
+            "to charge extra distance fee from 2.0 km at 800 paise/km and shrinks free delivery radius."
+        ),
+        edits=[
+            (
+                "services/pricing/calculator.py",
+                "    if item_total_paise >= FREE_DELIVERY_THRESHOLD_PAISE and distance_km <= 5.0:\n        return 0\n    extra_km = max(0.0, distance_km - 3.0)\n    extra_fee = int(round(extra_km * 600))",
+                "    if item_total_paise >= FREE_DELIVERY_THRESHOLD_PAISE and distance_km <= 3.5:\n        return 0\n    extra_km = max(0.0, distance_km - 2.0)\n    extra_fee = int(round(extra_km * 800))",
+            ),
+        ],
+    ),
+    SyntheticScenario(
         scenario_id="notifications-template-change",
         title="Notifications: Alter currency prefix & retry cap",
         service="notifications",

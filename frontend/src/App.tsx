@@ -14,12 +14,14 @@ import {
 } from "lucide-react";
 import {
   analyzeChange,
+  approveRemediation,
   approveRun,
   fetchMlReport,
   fetchRepoCommits,
   fetchRepos,
   fetchRuns,
   fetchScenarios,
+  isStaticDemoMode,
 } from "./api";
 import { DependencyGraphView } from "./components/DependencyGraphView";
 import { DiffViewer } from "./components/DiffViewer";
@@ -71,6 +73,7 @@ export const App: React.FC = () => {
 
   const [loading, setLoading] = useState(false);
   const [submittingApproval, setSubmittingApproval] = useState(false);
+  const [submittingRemediation, setSubmittingRemediation] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const syncSelectionFromRun = (run: AnalysisRun) => {
@@ -229,6 +232,45 @@ export const App: React.FC = () => {
       setSubmittingApproval(false);
     }
   };
+
+  const handleRemediationDecision = async (decision: "APPROVE" | "REJECT") => {
+    if (!activeRun) return;
+    setSubmittingRemediation(true);
+    setErrorMsg(null);
+    try {
+      const updated = await approveRemediation(activeRun.run_id, {
+        decision,
+        reviewer: reviewer.trim() || "staff-engineer",
+        notes: approvalNotes.trim(),
+      });
+      setActiveRun(updated);
+      setRuns((prev) => prev.map((r) => (r.run_id === updated.run_id ? updated : r)));
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSubmittingRemediation(false);
+    }
+  };
+
+  const renderGraphAndDiff = (run: AnalysisRun) => (
+    <div className="split-pane">
+      <DependencyGraphView
+        graph={run.dependency_graph}
+        onSelectTestNode={(testName) => {
+          const found = run.predictions.find((p) => p.test_name === testName);
+          if (found) {
+            setSelectedTestNodeid(found.test_nodeid);
+            setSection("tests");
+          }
+        }}
+      />
+      <DiffViewer
+        rawDiff={run.raw_diff}
+        fileChanges={run.file_changes}
+        securityScan={run.security_scan}
+      />
+    </div>
+  );
 
   const handleExportRun = () => {
     if (!activeRun) return;
@@ -549,6 +591,12 @@ export const App: React.FC = () => {
 
         {/* Main Workspace Body */}
         <main className="workspace-body">
+          {isStaticDemoMode() && (
+            <div className="banner banner-orange">
+              <strong>Static Vercel Preview:</strong> Displaying pre-captured real OSS &amp; synthetic runs. Run the local FastAPI backend for live custom-diff tracing,{" "}
+              <code>pytest-cov</code> coverage fusion, and sandbox test execution.
+            </div>
+          )}
           {errorMsg && <div className="banner banner-error">{errorMsg}</div>}
           {activeRun?.error_message && (
             <div className="banner banner-error">{activeRun.error_message}</div>
@@ -624,23 +672,7 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="split-pane">
-                <DependencyGraphView
-                  graph={activeRun.dependency_graph}
-                  onSelectTestNode={(testName) => {
-                    const found = activeRun.predictions.find((p) => p.test_name === testName);
-                    if (found) {
-                      setSelectedTestNodeid(found.test_nodeid);
-                      setSection("tests");
-                    }
-                  }}
-                />
-                <DiffViewer
-                  rawDiff={activeRun.raw_diff}
-                  fileChanges={activeRun.file_changes}
-                  securityScan={activeRun.security_scan}
-                />
-              </div>
+              {renderGraphAndDiff(activeRun)}
             </>
           )}
 
@@ -652,25 +684,7 @@ export const App: React.FC = () => {
             />
           )}
 
-          {activeRun && section === "impact" && (
-            <div className="split-pane">
-              <DependencyGraphView
-                graph={activeRun.dependency_graph}
-                onSelectTestNode={(testName) => {
-                  const found = activeRun.predictions.find((p) => p.test_name === testName);
-                  if (found) {
-                    setSelectedTestNodeid(found.test_nodeid);
-                    setSection("tests");
-                  }
-                }}
-              />
-              <DiffViewer
-                rawDiff={activeRun.raw_diff}
-                fileChanges={activeRun.file_changes}
-                securityScan={activeRun.security_scan}
-              />
-            </div>
-          )}
+          {activeRun && section === "impact" && renderGraphAndDiff(activeRun)}
 
           {activeRun && section === "tests" && (
             <TestRiskWorkbench
@@ -691,7 +705,12 @@ export const App: React.FC = () => {
           )}
 
           {activeRun && section === "reports" && (
-            <ExecutionAuditView run={activeRun} onExportRun={handleExportRun} />
+            <ExecutionAuditView
+              run={activeRun}
+              onExportRun={handleExportRun}
+              onApproveRemediation={handleRemediationDecision}
+              submittingRemediation={submittingRemediation}
+            />
           )}
         </main>
       </div>

@@ -10,8 +10,15 @@ from typing import Dict, List, Optional
 import joblib
 import numpy as np
 
+from swiggy_trace.ai_agent import run_agent_analysis, verify_remediation_in_sandbox
 from swiggy_trace.ast_analyzer import map_changes_to_symbols, parse_repository_ast
 from swiggy_trace.config import AUDIT_LOG_DIR, ML_ARTIFACTS_DIR, SYNTHETIC_REPO_PATH
+from swiggy_trace.coverage_analyzer import (
+    CoverageMap,
+    analyze_coverage_impact,
+    collect_per_test_coverage,
+    compute_static_runtime_fusion_score,
+)
 from swiggy_trace.dependency_graph import (
     build_dependency_graph,
     precompute_reachability_map,
@@ -33,6 +40,7 @@ from swiggy_trace.models import (
     AnalyzeRequest,
     ApprovalRequest,
     AuditEvent,
+    RemediationApprovalRequest,
     TestRiskPrediction,
 )
 from swiggy_trace.real_repo_registry import (
@@ -44,6 +52,7 @@ from swiggy_trace.sandbox_executor import copy_repo_to_sandbox, execute_tests_in
 from swiggy_trace.scenarios import get_scenario_by_id
 from swiggy_trace.security import scan_text_security, validate_diff_input, validate_test_nodeids
 from swiggy_trace.test_discovery import discover_tests
+from swiggy_trace.test_proposer import propose_regression_tests
 
 
 def _utc_now() -> str:
@@ -64,6 +73,7 @@ class TraceOrchestrator:
         self.audit_dir = audit_dir
         self.audit_dir.mkdir(parents=True, exist_ok=True)
         self._runs: Dict[str, AnalysisRun] = {}
+        self._raw_execution_diffs: Dict[str, str] = {}
         self._load_persisted_runs()
 
     def _run_file(self, run_id: str) -> Path:
@@ -159,20 +169,13 @@ class TraceOrchestrator:
             if is_synthetic
             else real_gate.get("ml_validation_status", "EXPERIMENTAL_RETAIN_DETERMINISTIC_CORE")
         )
-        primary_scoring_basis = (
-            "synthetic_demo_ml"
-            if is_synthetic
-            else (
-                "deterministic_core"
-                if ml_validation_status != "VALIDATED_REAL_DATA"
-                else "deterministic_core"
-            )
-        )
+        primary_scoring_basis = "synthetic_demo_ml" if is_synthetic else "deterministic_core"
 
         run_id = f"run-{uuid.uuid4().hex[:10]}"
         masked_diff, security_report = scan_text_security(raw_diff)
         validation_errors = validate_diff_input(raw_diff)
         security_report.validation_errors = validation_errors
+        self._raw_execution_diffs[run_id] = raw_diff
 
         run = AnalysisRun(
             run_id=run_id,
@@ -287,6 +290,31 @@ class TraceOrchestrator:
                 {"affected_services": sorted(affected_services), "total_tests": len(discovered_tests)},
             )
 
+            # Stage 3b: Runtime pytest-cov collection inside isolated sandbox (bounded & optional)
+            cov_map = CoverageMap()
+            if req.collect_coverage and discovered_tests:
+                scoped_targets = None
+                if len(discovered_tests) > 350:
+                    # On large repos like click, scope pre-execution coverage to same-service/connected test files
+                    scoped_files = sorted(
+                        {
+                            t.file_path
+                            for t in discovered_tests
+                            if t.service in affected_services
+                            or any(t.symbol_id in dists for dists in reach_map.values())
+                        }
+                    )[:25]
+                    if scoped_files:
+                        scoped_targets = scoped_files
+                cov_map = collect_per_test_coverage(
+                    repo_root=inspect_root,
+                    source_subdir=repo_desc.source_subdir,
+                    test_targets=scoped_targets,
+                    timeout_seconds=18 if len(discovered_tests) > 350 else 15,
+                )
+            coverage_summary = analyze_coverage_impact(file_changes, parsed_ast, cov_map)
+            run.coverage_summary = coverage_summary
+
             # Stage 5a: Feature engineering first so evidence retrieval focuses on relevant + ranked tests cleanly
             feature_rows = []
             meta_rows = []
@@ -373,29 +401,37 @@ class TraceOrchestrator:
             ml_prob = round(float(ml_probs[idx]), 4)
             det_score = compute_deterministic_dependency_score(fv)
 
+            runtime_hits = coverage_summary.runtime_hit_tests.get(t.test_nodeid, 0)
+            fusion_score = compute_static_runtime_fusion_score(
+                det_score,
+                runtime_covered_lines=runtime_hits,
+                total_changed_lines=max(1, coverage_summary.total_changed_lines_checked),
+            )
+
             if is_synthetic:
-                # Synthetic demo mode shows blended hybrid score clearly labeled synthetic
-                display_score = compute_hybrid_score(ml_prob, det_score, fv)
+                # Synthetic demo mode shows blended hybrid score clearly labeled synthetic;
+                # runtime coverage hit upgrades fusion_score & recommendation when static AST missed it.
+                display_score = max(compute_hybrid_score(ml_prob, det_score, fv), fusion_score if runtime_hits > 0 else 0.0)
                 scoring_basis = "synthetic_demo"
                 ml_experimental = True
             else:
-                # Real OSS mode: Decision Gate retains deterministic AST graph as reliable core;
+                # Real OSS mode: Decision Gate retains deterministic AST+coverage core as reliable core;
                 # ML score is reported transparently as experimental without overriding deterministic triage.
-                display_score = det_score
+                display_score = fusion_score if coverage_summary.collected else det_score
                 scoring_basis = "deterministic_core"
                 ml_experimental = ml_validation_status != "VALIDATED_REAL_DATA"
 
             if display_score >= 0.55 or (dist <= 2 and not fv.diff_is_comment_or_docstring_only and display_score >= 0.35):
                 tier = "HIGH"
-            elif display_score >= 0.25 or (dist <= 4 and not fv.diff_is_comment_or_docstring_only):
+            elif display_score >= 0.25 or runtime_hits > 0 or (dist <= 4 and not fv.diff_is_comment_or_docstring_only):
                 tier = "MEDIUM"
             else:
                 tier = "LOW"
 
             confidence = (
                 "HIGH"
-                if dist < 99 and len(evidence_cache[t.test_nodeid]) >= 2
-                else ("MODERATE" if dist < 99 or fv.is_same_service else "LOW_UNCERTAIN")
+                if (dist < 99 and len(evidence_cache[t.test_nodeid]) >= 2) or (runtime_hits > 0 and dist < 99)
+                else ("MODERATE" if dist < 99 or runtime_hits > 0 or fv.is_same_service else "LOW_UNCERTAIN")
             )
 
             recommended = tier in ("HIGH", "MEDIUM")
@@ -409,6 +445,9 @@ class TraceOrchestrator:
                     ml_failure_prob=ml_prob,
                     deterministic_score=det_score,
                     hybrid_score=display_score,
+                    fusion_score=fusion_score,
+                    runtime_covered_lines=runtime_hits,
+                    runtime_coverage_hit=runtime_hits > 0,
                     scoring_basis=scoring_basis,  # type: ignore[arg-type]
                     ml_is_experimental=ml_experimental,
                     confidence_level=confidence,  # type: ignore[arg-type]
@@ -475,17 +514,29 @@ class TraceOrchestrator:
             )
             if not is_synthetic and p.ml_is_experimental:
                 reasons.append(
-                    f"Provenance: Scored via deterministic AST core (ML model status: {ml_validation_status})."
+                    f"Provenance: Scored via deterministic AST+coverage core (ML model status: {ml_validation_status})."
+                )
+            if p.runtime_coverage_hit:
+                reasons.append(
+                    f"Runtime pytest-cov confirmed this test executes {p.runtime_covered_lines} changed line(s)."
                 )
             p.explanation_summary = summary
             p.explanation_reasons = reasons
             p.uncertainty_note = uncertainty
         run.predictions = trimmed_predictions
+        run.proposed_tests = propose_regression_tests(
+            repo_root=inspect_root,
+            file_changes=file_changes,
+            parsed_ast=parsed_ast,
+            coverage_summary=coverage_summary,
+        )
+        run.agent_analysis = run_agent_analysis(run, preferred_provider=req.agent_provider)
         self._record_stage(
             run,
             AgentStage.EXPLAIN,
             "COMPLETED",
-            "Completed evidence-grounded explanations for ranked tests.",
+            f"Completed evidence-grounded explanations via {run.agent_analysis.provider_used}.",
+            {"provider": run.agent_analysis.provider_used, "proposed_tests": len(run.proposed_tests)},
         )
 
         # Stage 7: APPROVE (pause for mandatory human approval)
@@ -550,8 +601,9 @@ class TraceOrchestrator:
             "ENTERED",
             f"Executing {len(approval.approved_tests)} approved test(s) inside isolated sandbox.",
         )
+        exec_diff = self._raw_execution_diffs.get(run_id, run.raw_diff)
         exec_report = execute_tests_in_sandbox(
-            raw_diff=run.raw_diff,
+            raw_diff=exec_diff,
             approved_tests=approval.approved_tests,
             predictions=run.predictions,
             repo_root=effective_repo_path,
@@ -571,6 +623,9 @@ class TraceOrchestrator:
             },
         )
 
+        # Refresh agent root-cause explanation & remediation proposal with post-execution evidence
+        run.agent_analysis = run_agent_analysis(run)
+
         # Stage 9: REPORT
         self._record_stage(
             run,
@@ -581,6 +636,61 @@ class TraceOrchestrator:
                 "run_precision_at_recommended": exec_report.run_precision_at_recommended,
                 "run_recall_of_failures": exec_report.run_recall_of_failures,
             },
+        )
+        self._persist_run(run)
+        return run
+
+    def submit_remediation_approval(
+        self, run_id: str, approval: RemediationApprovalRequest
+    ) -> AnalysisRun:
+        """Enforce human approval before verifying a proposed remediation patch in sandbox."""
+        run = self._runs.get(run_id)
+        if not run:
+            raise KeyError(f"Run not found: {run_id}")
+        if not run.agent_analysis or not run.agent_analysis.proposed_remediation:
+            raise ValueError(f"Run {run_id} has no proposed remediation to review.")
+
+        rem = run.agent_analysis.proposed_remediation
+        rem.reviewer = approval.reviewer
+        rem.review_notes = approval.notes
+        if approval.decision == "REJECT":
+            rem.approval_status = "REJECTED"
+            self._record_stage(
+                run,
+                AgentStage.REPORT,
+                "REJECTED",
+                f"Proposed remediation rejected by {approval.reviewer}.",
+                {"remediation_id": rem.remediation_id},
+            )
+            self._persist_run(run)
+            return run
+
+        if rem.validation_errors:
+            raise ValueError("; ".join(rem.validation_errors))
+
+        tests_to_run = approval.tests_to_run or (
+            [o.test_nodeid for o in (run.execution_report.outcomes if run.execution_report else [])]
+            or [p.test_nodeid for p in run.predictions if p.recommended_for_run][:15]
+        )
+        repo_desc = self._resolve_repo_for_run(run.repo_id)
+        effective_repo_path = (
+            self.repo_root if run.repo_id == "synthetic-swiggy-demo" else repo_desc.path
+        )
+        verif = verify_remediation_in_sandbox(
+            run=run,
+            remediation=rem,
+            repo_root=effective_repo_path,
+            tests_to_run=tests_to_run,
+            timeout_seconds=25,
+        )
+        rem.verification_report = verif
+        rem.approval_status = "APPROVED_VERIFIED" if verif.exit_code == 0 else "APPROVED_FAILED"
+        self._record_stage(
+            run,
+            AgentStage.REPORT,
+            "COMPLETED",
+            f"Remediation {rem.remediation_id} approved by {approval.reviewer} and verified in sandbox (exit={verif.exit_code}, {verif.passed_count} passed, {verif.failed_count} failed).",
+            {"remediation_id": rem.remediation_id, "exit_code": verif.exit_code},
         )
         self._persist_run(run)
         return run

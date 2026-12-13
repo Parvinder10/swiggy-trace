@@ -137,6 +137,9 @@ class TestRiskPrediction(BaseModel):
     ml_failure_prob: float
     deterministic_score: float
     hybrid_score: float
+    fusion_score: Optional[float] = None
+    runtime_covered_lines: int = 0
+    runtime_coverage_hit: bool = False
     scoring_basis: Literal["deterministic_core", "experimental_ml_assisted", "synthetic_demo"] = "deterministic_core"
     ml_is_experimental: bool = True
     confidence_level: Literal["HIGH", "MODERATE", "LOW_UNCERTAIN"] = "MODERATE"
@@ -150,6 +153,73 @@ class TestRiskPrediction(BaseModel):
     explanation_reasons: List[str] = Field(default_factory=list)
     uncertainty_note: Optional[str] = None
     recommended_for_run: bool = False
+
+
+class UncoveredChangedSymbol(BaseModel):
+    symbol_id: str
+    file_path: str
+    start_line: int
+    end_line: int
+    uncovered_lines: List[int] = Field(default_factory=list)
+    reason: str
+
+
+class CoverageImpactSummary(BaseModel):
+    collected: bool = False
+    timed_out: bool = False
+    duration_ms: float = 0.0
+    total_changed_lines_checked: int = 0
+    covered_changed_lines_count: int = 0
+    changed_line_coverage_pct: float = 0.0
+    uncovered_changed_lines: Dict[str, List[int]] = Field(default_factory=dict)
+    uncovered_symbols: List[UncoveredChangedSymbol] = Field(default_factory=list)
+    runtime_hit_tests: Dict[str, int] = Field(default_factory=dict)
+    notes: str = ""
+
+
+class ProposedRegressionTest(BaseModel):
+    proposal_id: str
+    target_symbol: str
+    target_file: str
+    suggested_test_file: str
+    test_name: str
+    rationale: str
+    code: str
+    syntax_valid: bool = True
+    status: Literal["PROPOSED_REQUIRES_APPROVAL", "APPROVED", "REJECTED"] = "PROPOSED_REQUIRES_APPROVAL"
+
+
+class ProposedRemediation(BaseModel):
+    remediation_id: str
+    title: str
+    rationale: str
+    target_file: str
+    unified_diff: str
+    validation_errors: List[str] = Field(default_factory=list)
+    approval_status: Literal["PENDING_REVIEW", "APPROVED_VERIFIED", "APPROVED_FAILED", "REJECTED"] = "PENDING_REVIEW"
+    reviewer: Optional[str] = None
+    review_notes: Optional[str] = None
+    verification_report: Optional["SandboxExecutionReport"] = None
+
+
+class AgentAnalysisPayload(BaseModel):
+    provider_used: Literal["ollama", "openai_compatible", "deterministic_fallback"] = "deterministic_fallback"
+    model_id: str = "deterministic-ast-v1"
+    used_external_llm: bool = False
+    grounding_verified: bool = True
+    grounding_warnings: List[str] = Field(default_factory=list)
+    tools_invoked: List[str] = Field(default_factory=list)
+    executive_summary: str = ""
+    failure_root_cause: Optional[str] = None
+    recommended_actions: List[str] = Field(default_factory=list)
+    proposed_remediation: Optional[ProposedRemediation] = None
+
+
+class RemediationApprovalRequest(BaseModel):
+    decision: Literal["APPROVE", "REJECT"] = "APPROVE"
+    reviewer: str = "staff-engineer"
+    notes: str = ""
+    tests_to_run: List[str] = Field(default_factory=list)
 
 
 class SecurityScanReport(BaseModel):
@@ -207,6 +277,17 @@ class AnalyzeRequest(BaseModel):
     raw_diff: Optional[str] = None
     title: Optional[str] = None
     model_name: Literal["logistic_regression", "random_forest", "hist_gradient_boosting"] = "random_forest"
+    collect_coverage: bool = True
+    agent_provider: Optional[Literal["auto", "ollama", "openai_compatible", "deterministic_fallback"]] = "auto"
+
+
+class RegisterRepoRequest(BaseModel):
+    repo_id: str
+    path: str
+    display_name: Optional[str] = None
+    source_subdir: str = "src"
+    test_subdir: str = "tests"
+    license_name: str = "Local Git Repository"
 
 
 class AnalysisRun(BaseModel):
@@ -237,5 +318,8 @@ class AnalysisRun(BaseModel):
     approval_status: Literal["PENDING", "APPROVED", "REJECTED"] = "PENDING"
     approval_record: Optional[ApprovalRequest] = None
     execution_report: Optional[SandboxExecutionReport] = None
+    coverage_summary: Optional[CoverageImpactSummary] = None
+    proposed_tests: List[ProposedRegressionTest] = Field(default_factory=list)
+    agent_analysis: Optional[AgentAnalysisPayload] = None
     audit_log: List[AuditEvent] = Field(default_factory=list)
     error_message: Optional[str] = None

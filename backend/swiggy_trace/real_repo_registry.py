@@ -10,6 +10,7 @@ from swiggy_trace.git_diff import get_git_commit_diff
 
 REAL_REPOS_DIR = PROJECT_ROOT / "data" / "real_repos"
 REAL_DATASET_DIR = PROJECT_ROOT / "data" / "real_dataset"
+_CUSTOM_LOCAL_REPOS: Dict[str, "RepoDescriptor"] = {}
 
 
 @dataclass(frozen=True)
@@ -25,8 +26,42 @@ class RepoDescriptor:
     rationale: str
 
 
+def register_local_repo(
+    repo_id: str,
+    repo_path: Path,
+    display_name: Optional[str] = None,
+    source_subdir: str = "src",
+    test_subdir: str = "tests",
+    license_name: str = "Local Git Repository",
+) -> RepoDescriptor:
+    """Safely register a local Git repository for live diff & AST impact analysis."""
+    import re
+
+    if not re.match(r"^[a-zA-Z0-9_-]{3,48}$", repo_id):
+        raise ValueError("repo_id must be 3-48 alphanumeric, underscore, or hyphen characters.")
+    resolved = repo_path.resolve()
+    if not resolved.exists() or not resolved.is_dir():
+        raise ValueError(f"Repository path does not exist: {repo_path}")
+    if not (resolved / ".git").exists():
+        raise ValueError(f"Directory is not a Git repository (missing .git): {repo_path}")
+
+    desc = RepoDescriptor(
+        repo_id=repo_id,
+        display_name=display_name or f"{resolved.name} (Local Git)",
+        path=resolved,
+        dataset_source="real_oss",
+        license_name=license_name,
+        upstream_url=f"local://{resolved.name}",
+        source_subdir=source_subdir,
+        test_subdir=test_subdir,
+        rationale="User-registered local Git repository for real diff and AST/coverage analysis.",
+    )
+    _CUSTOM_LOCAL_REPOS[repo_id] = desc
+    return desc
+
+
 def get_registered_repos() -> Dict[str, RepoDescriptor]:
-    """Return all configured repositories (real OSS and synthetic demo)."""
+    """Return all configured repositories (real OSS, registered local Git, and synthetic demo)."""
     candidates = [
         RepoDescriptor(
             repo_id="real-pluggy",
@@ -73,7 +108,11 @@ def get_registered_repos() -> Dict[str, RepoDescriptor]:
             rationale="Synthetic 6-service food-delivery demo retained for edge cases, controlled demos, and unit/integration testing.",
         ),
     ]
-    return {r.repo_id: r for r in candidates if r.path.exists()}
+    out = {r.repo_id: r for r in candidates if r.path.exists()}
+    for rid, desc in _CUSTOM_LOCAL_REPOS.items():
+        if desc.path.exists():
+            out[rid] = desc
+    return out
 
 
 def get_repo_descriptor(repo_id: str) -> RepoDescriptor:

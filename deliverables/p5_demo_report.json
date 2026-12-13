@@ -1,0 +1,18 @@
+{
+  "branch": "feat/delivery-fee-regression",
+  "commit_sha": "2b971f3a",
+  "changed_symbols": [
+    "services.pricing.calculator.compute_delivery_fee_paise"
+  ],
+  "coverage_pct": 100.0,
+  "recommended_tests_count": 8,
+  "proposed_tests_count": 1,
+  "initial_sandbox_exit_code": 1,
+  "initial_sandbox_failures": 1,
+  "agent_provider": "deterministic_fallback",
+  "failure_root_cause": "Detected 1 regression failure(s) in sandbox execution. Primary failure `tests/test_pricing.py::test_free_delivery_for_high_value_nearby_cart`: assert 4100 == 0",
+  "remediation_status": "APPROVED_VERIFIED",
+  "remediation_exit_code": 0,
+  "remediation_passed": 8,
+  "remediation_failed": 0
+}

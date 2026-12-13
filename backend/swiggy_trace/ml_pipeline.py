@@ -9,8 +9,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import joblib
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
     brier_score_loss,
@@ -20,8 +18,6 @@ from sklearn.metrics import (
     recall_score,
 )
 from sklearn.model_selection import GroupKFold
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 
 from swiggy_trace.ast_analyzer import map_changes_to_symbols, parse_repository_ast
 from swiggy_trace.config import ML_ARTIFACTS_DIR, SYNTHETIC_REPO_PATH
@@ -36,6 +32,11 @@ from swiggy_trace.features import (
     feature_vector_to_list,
 )
 from swiggy_trace.git_diff import parse_unified_diff
+from swiggy_trace.ml_metrics import (
+    compute_calibration_bins,
+    compute_ranking_metrics_at_k,
+    make_classifier,
+)
 from swiggy_trace.models import FeatureVector
 from swiggy_trace.sandbox_executor import execute_tests_in_sandbox
 from swiggy_trace.scenarios import BENCHMARK_COMMITS, build_unified_diff_for_scenario
@@ -59,25 +60,12 @@ def _ranking_metrics_at_k(
     rows: List[DatasetRow], scores: np.ndarray, ks: Tuple[int, ...] = (3, 5, 10)
 ) -> Dict[str, float]:
     """Compute mean Precision@K and Recall@K across commits that have >=1 failing test."""
-    by_commit: Dict[str, List[Tuple[float, int]]] = {}
-    for row, score in zip(rows, scores):
-        by_commit.setdefault(row.commit_id, []).append((float(score), int(row.label_fail)))
-
-    out: Dict[str, float] = {}
-    for k in ks:
-        precisions: List[float] = []
-        recalls: List[float] = []
-        for pairs in by_commit.values():
-            total_pos = sum(lbl for _, lbl in pairs)
-            if total_pos == 0:
-                continue
-            ranked = sorted(pairs, key=lambda x: x[0], reverse=True)[:k]
-            hits = sum(lbl for _, lbl in ranked)
-            precisions.append(hits / k)
-            recalls.append(hits / total_pos)
-        out[f"precision_at_{k}"] = round(float(np.mean(precisions)), 4) if precisions else 0.0
-        out[f"recall_at_{k}"] = round(float(np.mean(recalls)), 4) if recalls else 0.0
-    return out
+    return compute_ranking_metrics_at_k(
+        [r.commit_id for r in rows],
+        [r.label_fail for r in rows],
+        scores,
+        ks=ks,
+    )
 
 
 def _evaluate_predictions(
@@ -103,34 +91,7 @@ def _evaluate_predictions(
 
 def _calibration_bins(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 5) -> List[Dict[str, Any]]:
     """Compute empirical reliability diagram bins."""
-    bins = np.linspace(0.0, 1.0, n_bins + 1)
-    result: List[Dict[str, Any]] = []
-    for i in range(n_bins):
-        lo, hi = float(bins[i]), float(bins[i + 1])
-        if i == n_bins - 1:
-            mask = (y_prob >= lo) & (y_prob <= hi)
-        else:
-            mask = (y_prob >= lo) & (y_prob < hi)
-        cnt = int(np.sum(mask))
-        if cnt == 0:
-            result.append(
-                {
-                    "bin": f"{lo:.1f}-{hi:.1f}",
-                    "count": 0,
-                    "mean_predicted_prob": None,
-                    "observed_fail_rate": None,
-                }
-            )
-        else:
-            result.append(
-                {
-                    "bin": f"{lo:.1f}-{hi:.1f}",
-                    "count": cnt,
-                    "mean_predicted_prob": round(float(np.mean(y_prob[mask])), 4),
-                    "observed_fail_rate": round(float(np.mean(y_true[mask])), 4),
-                }
-            )
-    return result
+    return compute_calibration_bins(y_true, y_prob, n_bins=n_bins)
 
 
 def generate_benchmark_dataset(repo_root: Path = SYNTHETIC_REPO_PATH) -> List[DatasetRow]:
@@ -233,37 +194,7 @@ def generate_benchmark_dataset(repo_root: Path = SYNTHETIC_REPO_PATH) -> List[Da
 
 
 def _make_model(name: str):
-    if name == "logistic_regression":
-        return Pipeline(
-            [
-                ("scaler", StandardScaler()),
-                (
-                    "clf",
-                    LogisticRegression(
-                        class_weight="balanced",
-                        max_iter=1000,
-                        random_state=42,
-                    ),
-                ),
-            ]
-        )
-    if name == "random_forest":
-        return RandomForestClassifier(
-            n_estimators=120,
-            max_depth=6,
-            min_samples_leaf=3,
-            class_weight="balanced",
-            random_state=42,
-        )
-    if name == "hist_gradient_boosting":
-        return HistGradientBoostingClassifier(
-            max_iter=80,
-            max_depth=4,
-            min_samples_leaf=10,
-            learning_rate=0.08,
-            random_state=42,
-        )
-    raise ValueError(f"Unknown model name: {name}")
+    return make_classifier(name, real_data=False)
 
 
 def run_full_ml_experiment(

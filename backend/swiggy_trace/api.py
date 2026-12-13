@@ -9,9 +9,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from swiggy_trace.ai_agent import get_provider_status
 from swiggy_trace.config import FRONTEND_DIST_DIR, ML_ARTIFACTS_DIR, SYNTHETIC_REPO_PATH
 from swiggy_trace.ml_pipeline import load_or_train_ml_bundle, run_full_ml_experiment
-from swiggy_trace.models import AnalysisRun, AnalyzeRequest, ApprovalRequest
+from swiggy_trace.models import (
+    AnalysisRun,
+    AnalyzeRequest,
+    ApprovalRequest,
+    RegisterRepoRequest,
+    RemediationApprovalRequest,
+)
 from swiggy_trace.orchestrator import TraceOrchestrator
 from swiggy_trace.real_experiments import run_real_experiments
 from swiggy_trace.real_repo_registry import (
@@ -19,6 +26,7 @@ from swiggy_trace.real_repo_registry import (
     get_registered_repos,
     get_repo_descriptor,
     list_repo_commits,
+    register_local_repo,
 )
 from swiggy_trace.scenarios import list_curated_scenarios
 from swiggy_trace.security import redact_secrets, validate_repo_relative_path
@@ -183,10 +191,45 @@ def create_app(
             raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
         return run
 
+    @app.get("/api/agent/providers")
+    def get_agent_providers() -> Dict[str, Any]:
+        return get_provider_status()
+
+    @app.post("/api/repos/register")
+    def register_repo(req: RegisterRepoRequest) -> Dict[str, Any]:
+        try:
+            desc = register_local_repo(
+                repo_id=req.repo_id,
+                repo_path=Path(req.path),
+                display_name=req.display_name,
+                source_subdir=req.source_subdir,
+                test_subdir=req.test_subdir,
+                license_name=req.license_name,
+            )
+            return {
+                "repo_id": desc.repo_id,
+                "display_name": desc.display_name,
+                "dataset_source": desc.dataset_source,
+                "license_name": desc.license_name,
+                "source_subdir": desc.source_subdir,
+                "test_subdir": desc.test_subdir,
+            }
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     @app.post("/api/runs/{run_id}/approve", response_model=AnalysisRun)
     def approve_run(run_id: str, approval: ApprovalRequest) -> AnalysisRun:
         try:
             return orchestrator.submit_approval(run_id, approval)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/runs/{run_id}/remediation/approve", response_model=AnalysisRun)
+    def approve_remediation(run_id: str, approval: RemediationApprovalRequest) -> AnalysisRun:
+        try:
+            return orchestrator.submit_remediation_approval(run_id, approval)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except ValueError as exc:

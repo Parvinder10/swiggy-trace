@@ -31,10 +31,18 @@ def apply_unified_diff_in_directory(raw_diff: str, target_root: Path) -> List[st
         if not validate_repo_relative_path(fc.file_path, target_root):
             raise ValueError(f"Unsafe target path in patch: {fc.file_path}")
         file_path = target_root / fc.file_path
-        if not file_path.exists():
+        if fc.change_type == "deleted":
+            if file_path.exists():
+                file_path.unlink()
+            applied_files.append(fc.file_path)
+            continue
+        if fc.change_type == "added":
+            file_path.parent.mkdir(parents=True, exist_ok=True)
+            original_lines = []
+        elif not file_path.exists():
             raise FileNotFoundError(f"Target file does not exist in sandbox: {fc.file_path}")
-
-        original_lines = file_path.read_text(encoding="utf-8").splitlines()
+        else:
+            original_lines = file_path.read_text(encoding="utf-8").splitlines()
         new_lines: List[str] = []
         cursor = 0  # 0-based index into original_lines
 
@@ -223,11 +231,12 @@ def execute_tests_in_sandbox(
         exit_code = -1
         stdout_text = ""
         stderr_text = ""
+        cov_file = str(Path(tmp_dir) / ".coverage")
         try:
             proc = subprocess.run(
                 cmd,
                 cwd=str(sbx_repo),
-                env=sanitized_subprocess_env(extra_pythonpath=pythonpath_entries),
+                env=sanitized_subprocess_env(extra_pythonpath=pythonpath_entries, coverage_file=cov_file),
                 capture_output=True,
                 text=True,
                 timeout=timeout_seconds,

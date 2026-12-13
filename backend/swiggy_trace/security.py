@@ -24,7 +24,7 @@ INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("execute_shell", re.compile(r"(?i)(run\s+rm\s+-rf|curl\s+http|exfiltrate|subprocess\.Popen)")),
 ]
 
-SAFE_NODEID_RE = re.compile(r"^(tests|testing)/[a-zA-Z0-9_./:\[\],=-]+$")
+SAFE_NODEID_RE = re.compile(r"^[a-zA-Z0-9_./:-]+(?:::[a-zA-Z0-9_./:\[\],=\s-]+)*$")
 SAFE_REL_PATH_RE = re.compile(r"^[a-zA-Z0-9_./-]+$")
 
 
@@ -34,6 +34,9 @@ def validate_diff_input(raw_diff: str) -> List[str]:
     if not raw_diff or not raw_diff.strip():
         errors.append("Diff cannot be empty.")
         return errors
+    if "\x00" in raw_diff:
+        errors.append("Diff contains forbidden NUL byte.")
+        return errors
     if len(raw_diff.encode("utf-8")) > MAX_DIFF_BYTES:
         errors.append(f"Diff exceeds maximum allowed size ({MAX_DIFF_BYTES} bytes).")
     if "--- " not in raw_diff or "+++ " not in raw_diff or "@@" not in raw_diff:
@@ -42,13 +45,16 @@ def validate_diff_input(raw_diff: str) -> List[str]:
 
 
 def validate_repo_relative_path(rel_path: str, repo_root: Path) -> bool:
-    """Prevent path traversal outside repository root."""
-    if not rel_path or rel_path.startswith("/") or ".." in rel_path.split("/"):
+    """Prevent path traversal outside repository root using strict Path.is_relative_to."""
+    if not rel_path or "\x00" in rel_path or "\\" in rel_path or ":" in rel_path:
+        return False
+    if rel_path.startswith("/") or ".." in rel_path.split("/"):
         return False
     if not SAFE_REL_PATH_RE.match(rel_path):
         return False
-    resolved = (repo_root / rel_path).resolve()
-    return str(resolved).startswith(str(repo_root.resolve()))
+    root_resolved = repo_root.resolve()
+    resolved = (root_resolved / rel_path).resolve()
+    return resolved.is_relative_to(root_resolved) and resolved != root_resolved
 
 
 def validate_test_nodeids(nodeids: List[str]) -> List[str]:
@@ -60,7 +66,13 @@ def validate_test_nodeids(nodeids: List[str]) -> List[str]:
     if len(nodeids) > MAX_APPROVED_TESTS:
         errors.append(f"Too many tests selected ({len(nodeids)} > {MAX_APPROVED_TESTS}).")
     for nid in nodeids:
-        if not SAFE_NODEID_RE.match(nid) or ".." in nid:
+        if (
+            not nid
+            or nid.startswith("-")
+            or ".." in nid
+            or any(ch in nid for ch in (";", "&", "|", "$", "`", "<", ">", "\n", "\r", "\x00", "\\"))
+            or not SAFE_NODEID_RE.match(nid)
+        ):
             errors.append(f"Disallowed test nodeid format: {nid}")
     return errors
 
@@ -100,7 +112,10 @@ def scan_text_security(text: str) -> Tuple[str, SecurityScanReport]:
     return masked, report
 
 
-def sanitized_subprocess_env(extra_pythonpath: List[str] | None = None) -> dict[str, str]:
+def sanitized_subprocess_env(
+    extra_pythonpath: List[str] | None = None,
+    coverage_file: str | None = None,
+) -> dict[str, str]:
     """Return scrubbed environment dict without host secrets for sandbox execution."""
     import os
 
@@ -112,6 +127,9 @@ def sanitized_subprocess_env(extra_pythonpath: List[str] | None = None) -> dict[
             continue
         clean_env[k] = v
     clean_env["PYTHONDONTWRITEBYTECODE"] = "1"
+    clean_env["PYTHONNOUSERSITE"] = "1"
+    if coverage_file:
+        clean_env["COVERAGE_FILE"] = coverage_file
     if extra_pythonpath:
         clean_env["PYTHONPATH"] = os.pathsep.join(extra_pythonpath)
     return clean_env
