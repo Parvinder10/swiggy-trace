@@ -16,6 +16,8 @@ interface StaticSnapshot {
   mlReport: CombinedMlReport;
   repoTrees: Record<string, string[]>;
   repoFiles: Record<string, Record<string, string>>;
+  historicalEda?: Record<string, unknown>;
+  mlopsOverview?: Record<string, unknown>;
 }
 
 let cachedSnapshot: StaticSnapshot | null = null;
@@ -175,6 +177,24 @@ export async function fetchMlReport(): Promise<CombinedMlReport> {
   } catch {
     const snap = await loadSnapshot();
     return snap.mlReport;
+  }
+}
+
+export async function fetchHistoricalEda(): Promise<Record<string, any> | null> {
+  try {
+    return await requestJson<Record<string, any>>("/api/analytics/eda");
+  } catch {
+    const snap = await loadSnapshot();
+    return (snap.historicalEda as Record<string, any>) ?? null;
+  }
+}
+
+export async function fetchMlopsOverview(): Promise<Record<string, any> | null> {
+  try {
+    return await requestJson<Record<string, any>>("/api/mlops/overview");
+  } catch {
+    const snap = await loadSnapshot();
+    return (snap.mlopsOverview as Record<string, any>) ?? null;
   }
 }
 

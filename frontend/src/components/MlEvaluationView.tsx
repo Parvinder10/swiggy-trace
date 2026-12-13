@@ -4,6 +4,8 @@ import type { CombinedMlReport, MetricBlock } from "../types";
 
 interface Props {
   report: CombinedMlReport | null;
+  eda?: Record<string, any> | null;
+  mlops?: Record<string, any> | null;
 }
 
 const MetricRows: React.FC<{ data: Record<string, MetricBlock> }> = ({ data }) => (
@@ -47,8 +49,8 @@ const MetricRows: React.FC<{ data: Record<string, MetricBlock> }> = ({ data }) =
   </table>
 );
 
-export const MlEvaluationView: React.FC<Props> = ({ report }) => {
-  const [viewSource, setViewSource] = useState<"real" | "synthetic">("real");
+export const MlEvaluationView: React.FC<Props> = ({ report, eda, mlops }) => {
+  const [viewSource, setViewSource] = useState<"real" | "synthetic" | "eda_mlops">("real");
 
   if (!report) {
     return (
@@ -82,9 +84,169 @@ export const MlEvaluationView: React.FC<Props> = ({ report }) => {
             >
               Synthetic ({synth.dataset_summary.total_pairs} pairs)
             </button>
+            <button
+              className={`btn ${viewSource === "eda_mlops" ? "btn-primary" : ""}`}
+              onClick={() => setViewSource("eda_mlops")}
+            >
+              EDA &amp; MLOps
+            </button>
           </div>
         </div>
       </div>
+
+      {viewSource === "eda_mlops" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {eda?.available && (
+            <>
+              <div className="kpi-bar">
+                <div className="kpi-item">
+                  <span className="kpi-label">Class Imbalance</span>
+                  <span className="kpi-val">
+                    {eda.class_imbalance.imbalance_ratio}:1 ({eda.class_imbalance.positive_rate_pct}%)
+                  </span>
+                </div>
+                <div className="kpi-item">
+                  <span className="kpi-label">Mean / P90 Churn</span>
+                  <span className="kpi-val">
+                    {eda.churn_summary.mean} / {eda.churn_summary.p90} lines
+                  </span>
+                </div>
+                <div className="kpi-item">
+                  <span className="kpi-label">Test Duration P50 / P90</span>
+                  <span className="kpi-val">
+                    {eda.duration_summary_ms.p50} / {eda.duration_summary_ms.p90} ms
+                  </span>
+                </div>
+                <div className="kpi-item">
+                  <span className="kpi-label">Mean Symbols / Commit</span>
+                  <span className="kpi-val">{eda.churn_summary.mean_symbols_per_commit}</span>
+                </div>
+              </div>
+
+              <div className="split-equal">
+                <div className="pane">
+                  <div className="pane-header">
+                    <h3 className="pane-title">Failure Rate by AST Dependency Depth</h3>
+                  </div>
+                  <div className="pane-body">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>AST Hop Bucket</th>
+                          <th>Pairs</th>
+                          <th>Failures</th>
+                          <th>Fail Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(eda.dependency_depth_failure_rates || {}).map(([bucket, st]: [string, any]) => (
+                          <tr key={bucket}>
+                            <td className="mono">{bucket}</td>
+                            <td className="mono">{st.total}</td>
+                            <td className="mono">{st.failures}</td>
+                            <td className="mono">{st.failure_rate_pct}%</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="pane">
+                  <div className="pane-header">
+                    <h3 className="pane-title">Repository Reliability &amp; Churn Trends</h3>
+                  </div>
+                  <div className="pane-body">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Repo</th>
+                          <th>Commits</th>
+                          <th>Mean Churn</th>
+                          <th>Fail Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(eda.repository_reliability || []).map((rr: any) => (
+                          <tr key={rr.repo_id}>
+                            <td className="mono">{rr.repo_id}</td>
+                            <td className="mono">{rr.commits}</td>
+                            <td className="mono">{rr.mean_churn}</td>
+                            <td className="mono">{rr.failure_rate_pct}%</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {mlops && (
+            <div className="split-equal">
+              <div className="pane">
+                <div className="pane-header">
+                  <h3 className="pane-title">Prediction vs. Actual Feedback &amp; Drift</h3>
+                </div>
+                <div className="pane-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div className="banner banner-orange">
+                    <strong>Drift Status:</strong> {mlops.drift_monitoring?.status} — {mlops.drift_monitoring?.note}
+                  </div>
+                  <div className="kpi-bar">
+                    <div className="kpi-item">
+                      <span className="kpi-label">Verified Outcomes</span>
+                      <span className="kpi-val">{mlops.prediction_vs_actual?.total_verified_outcomes ?? 0}</span>
+                    </div>
+                    <div className="kpi-item">
+                      <span className="kpi-label">Live Precision</span>
+                      <span className="kpi-val">
+                        {mlops.prediction_vs_actual?.observed_precision != null
+                          ? `${(mlops.prediction_vs_actual.observed_precision * 100).toFixed(1)}%`
+                          : "N/A"}
+                      </span>
+                    </div>
+                    <div className="kpi-item">
+                      <span className="kpi-label">Live Recall</span>
+                      <span className="kpi-val">
+                        {mlops.prediction_vs_actual?.observed_recall != null
+                          ? `${(mlops.prediction_vs_actual.observed_recall * 100).toFixed(1)}%`
+                          : "N/A"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pane">
+                <div className="pane-header">
+                  <h3 className="pane-title">Dataset &amp; Model Version Manifest (SHA-256)</h3>
+                </div>
+                <div className="pane-body">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Artifact</th>
+                        <th>SHA-256 (16)</th>
+                        <th>Bytes</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(mlops.versions || {}).map(([k, v]: [string, any]) => (
+                        <tr key={k}>
+                          <td className="mono">{k}</td>
+                          <td className="mono">{v.sha256_16 || "—"}</td>
+                          <td className="mono">{v.size_bytes}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {viewSource === "real" && real && (
         <>

@@ -31,3 +31,5 @@ Thumbs.db
 # Note: data/real_repos/ contains cloned third-party OSS repos used for local extraction.
 # Exclude cloned external repos from commits to keep the repository lightweight.
 data/real_repos/
+
+.vercel

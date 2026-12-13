@@ -1,17 +1,20 @@
 """FastAPI application exposing real OSS & synthetic Git analysis, provenance, and ML validation."""
 
 import json
+import os
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from swiggy_trace.ai_agent import get_provider_status
-from swiggy_trace.config import FRONTEND_DIST_DIR, ML_ARTIFACTS_DIR, SYNTHETIC_REPO_PATH
+from swiggy_trace.analytics import compute_historical_eda
+from swiggy_trace.config import AUDIT_LOG_DIR, FRONTEND_DIST_DIR, ML_ARTIFACTS_DIR, SYNTHETIC_REPO_PATH
 from swiggy_trace.ml_pipeline import load_or_train_ml_bundle, run_full_ml_experiment
+from swiggy_trace.mlops import get_mlops_overview, record_experiment_run
 from swiggy_trace.models import (
     AnalysisRun,
     AnalyzeRequest,
@@ -44,7 +47,12 @@ def create_app(
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        ],
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
@@ -163,8 +171,22 @@ def create_app(
             "synthetic_report": synth_report,
         }
 
+    @app.get("/api/analytics/eda")
+    def get_analytics_eda() -> Dict[str, Any]:
+        return compute_historical_eda()
+
+    @app.get("/api/mlops/overview")
+    def get_mlops_status() -> Dict[str, Any]:
+        effective_audit = audit_dir if audit_dir is not None else AUDIT_LOG_DIR
+        return get_mlops_overview(artifacts_dir=artifacts_dir, audit_dir=effective_audit)
+
     @app.post("/api/ml/retrain")
-    def retrain_ml() -> Dict[str, Any]:
+    def retrain_ml(x_admin_token: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+        expected = os.environ.get("SWIGGY_TRACE_ADMIN_TOKEN")
+        if expected and x_admin_token != expected:
+            raise HTTPException(status_code=403, detail="Invalid or missing X-Admin-Token.")
+        if os.environ.get("VERCEL") and not expected:
+            raise HTTPException(status_code=403, detail="Retraining disabled in hosted environment without SWIGGY_TRACE_ADMIN_TOKEN.")
         synth = run_full_ml_experiment(repo_root=repo_root, artifacts_dir=artifacts_dir)
         real = (
             run_real_experiments(artifacts_dir=artifacts_dir)

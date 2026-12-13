@@ -21,10 +21,12 @@ from swiggy_trace.coverage_analyzer import (
 )
 from swiggy_trace.dependency_graph import (
     build_dependency_graph,
+    compute_graph_structural_metrics,
     precompute_reachability_map,
     serialize_impact_subgraph,
 )
 from swiggy_trace.evidence_retriever import retrieve_evidence_for_test
+from swiggy_trace.explainability import compute_batch_shap_attributions
 from swiggy_trace.explainer import build_grounded_explanation
 from swiggy_trace.features import (
     build_features_for_test,
@@ -34,12 +36,14 @@ from swiggy_trace.features import (
 )
 from swiggy_trace.git_diff import parse_unified_diff
 from swiggy_trace.ml_pipeline import load_or_train_ml_bundle
+from swiggy_trace.mlops import record_execution_feedback
 from swiggy_trace.models import (
     AgentStage,
     AnalysisRun,
     AnalyzeRequest,
     ApprovalRequest,
     AuditEvent,
+    GraphMetrics,
     RemediationApprovalRequest,
     TestRiskPrediction,
 )
@@ -391,8 +395,14 @@ class TraceOrchestrator:
         X_pred = np.array(feature_rows, dtype=float)
         if active_model is not None and len(feature_rows) > 0:
             ml_probs = active_model.predict_proba(X_pred)[:, 1]
+            shap_attrs_all, shap_bases_all, shap_method = compute_batch_shap_attributions(
+                active_model, X_pred, top_k=5
+            )
         else:
             ml_probs = np.zeros(len(feature_rows), dtype=float)
+            shap_attrs_all = [[] for _ in feature_rows]
+            shap_bases_all = [None for _ in feature_rows]
+            shap_method = "unavailable"
 
         predictions: List[TestRiskPrediction] = []
         score_by_symbol: Dict[str, float] = {}
@@ -435,6 +445,12 @@ class TraceOrchestrator:
             )
 
             recommended = tier in ("HIGH", "MEDIUM")
+            g_metrics_dict = compute_graph_structural_metrics(
+                graph=graph,
+                changed_symbol_ids=changed_symbol_ids,
+                test_symbol_id=t.symbol_id,
+                reachability_map=reach_map,
+            )
             score_by_symbol[t.symbol_id] = display_score
             predictions.append(
                 TestRiskPrediction(
@@ -448,6 +464,10 @@ class TraceOrchestrator:
                     fusion_score=fusion_score,
                     runtime_covered_lines=runtime_hits,
                     runtime_coverage_hit=runtime_hits > 0,
+                    graph_metrics=GraphMetrics(**g_metrics_dict),
+                    feature_attributions=shap_attrs_all[idx],
+                    shap_base_value=shap_bases_all[idx],
+                    shap_method=shap_method,
                     scoring_basis=scoring_basis,  # type: ignore[arg-type]
                     ml_is_experimental=ml_experimental,
                     confidence_level=confidence,  # type: ignore[arg-type]
@@ -625,6 +645,7 @@ class TraceOrchestrator:
 
         # Refresh agent root-cause explanation & remediation proposal with post-execution evidence
         run.agent_analysis = run_agent_analysis(run)
+        fb_count = record_execution_feedback(run, audit_dir=self.audit_dir)
 
         # Stage 9: REPORT
         self._record_stage(
@@ -635,6 +656,7 @@ class TraceOrchestrator:
             {
                 "run_precision_at_recommended": exec_report.run_precision_at_recommended,
                 "run_recall_of_failures": exec_report.run_recall_of_failures,
+                "feedback_outcomes_recorded": fb_count,
             },
         )
         self._persist_run(run)

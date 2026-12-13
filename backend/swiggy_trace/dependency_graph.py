@@ -226,6 +226,40 @@ def precompute_reachability_map(
     return reach_map
 
 
+def compute_graph_structural_metrics(
+    graph: TraceGraph,
+    changed_symbol_ids: Set[str],
+    test_symbol_id: str,
+    reachability_map: Optional[Dict[str, Dict[str, int]]] = None,
+) -> Dict[str, float | int]:
+    """Compute node degree, fan-out, affected subgraph size, and centrality proxy."""
+    valid_changed = [cid for cid in changed_symbol_ids if cid in graph.nodes]
+    in_degree = sum(len(graph.usage_adj.get(cid, set())) for cid in valid_changed)
+    fan_out = sum(len(graph.impact_adj.get(cid, set())) for cid in valid_changed)
+    test_usage_degree = len(graph.usage_adj.get(test_symbol_id, set()))
+
+    if reachability_map is None:
+        reachability_map = precompute_reachability_map(graph, set(valid_changed))
+    affected_nodes: Set[str] = set()
+    for cid in valid_changed:
+        affected_nodes.update(reachability_map.get(cid, {}).keys())
+    subgraph_size = len(affected_nodes)
+
+    total_nodes = max(1, len(graph.nodes))
+    # Centrality combines normalized affected subgraph reach and fan-out density
+    centrality = round(
+        min(1.0, 0.65 * (subgraph_size / total_nodes) + 0.35 * min(1.0, fan_out / 12.0)),
+        4,
+    )
+    return {
+        "changed_symbol_in_degree": in_degree,
+        "changed_symbol_fan_out": fan_out,
+        "test_usage_degree": test_usage_degree,
+        "affected_subgraph_size": subgraph_size,
+        "centrality_score": centrality,
+    }
+
+
 def serialize_impact_subgraph(
     graph: TraceGraph,
     changed_symbol_ids: Set[str],

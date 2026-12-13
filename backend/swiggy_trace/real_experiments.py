@@ -8,6 +8,8 @@ from typing import Any, Dict, List, Tuple
 
 import joblib
 import numpy as np
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
     brier_score_loss,
@@ -17,6 +19,8 @@ from sklearn.metrics import (
     recall_score,
 )
 from sklearn.model_selection import GroupKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 from swiggy_trace.config import ML_ARTIFACTS_DIR
 from swiggy_trace.features import (
@@ -304,6 +308,23 @@ def run_real_experiments(
     false_negatives = sorted(false_negatives, key=lambda x: x["predicted_prob"])[:8]
     false_positives = sorted(false_positives, key=lambda x: x["predicted_prob"], reverse=True)[:8]
 
+    # Group-aware hyperparameter tuning inside training folds only (no test leakage)
+    tuning_candidates = {
+        "lr_c0.1": Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(C=0.1, class_weight="balanced", max_iter=1000, random_state=42))]),
+        "lr_c1.0": Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(C=1.0, class_weight="balanced", max_iter=1000, random_state=42))]),
+        "rf_d4_leaf6": RandomForestClassifier(n_estimators=150, max_depth=4, min_samples_leaf=6, class_weight="balanced", random_state=42),
+        "rf_d8_leaf3": RandomForestClassifier(n_estimators=200, max_depth=8, min_samples_leaf=3, class_weight="balanced", random_state=42),
+    }
+    tuning_results: Dict[str, Any] = {}
+    for t_name, proto in tuning_candidates.items():
+        oof_t = np.zeros(len(rows), dtype=float)
+        for tr_idx, va_idx in gkf_splits:
+            from sklearn.base import clone
+            m_clone = clone(proto)
+            m_clone.fit(X[tr_idx], y[tr_idx])
+            oof_t[va_idx] = m_clone.predict_proba(X[va_idx])[:, 1]
+        tuning_results[t_name] = _eval_block(rows, y, oof_t)
+
     # Fit final models on all real OSS pairs (saved separately from synthetic models!)
     real_models = {}
     for m_name in ("logistic_regression", "random_forest", "hist_gradient_boosting"):
@@ -396,6 +417,7 @@ def run_real_experiments(
         "leave_one_repo_out_metrics": loro_results,
         "group_kfold_cv_metrics": gkf_results,
         "ablation_experiments_gkf": ablation_results,
+        "hyperparameter_tuning_gkf": tuning_results,
         "feature_importances_rf": rf_importances,
         "calibration_bins_loro_rf": calibration_loro,
         "error_analysis_loro_rf": {

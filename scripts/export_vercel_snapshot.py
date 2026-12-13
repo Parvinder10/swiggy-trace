@@ -4,8 +4,10 @@ import json
 import tempfile
 from pathlib import Path
 
+from swiggy_trace.analytics import compute_historical_eda
 from swiggy_trace.config import ML_ARTIFACTS_DIR, PROJECT_ROOT, SYNTHETIC_REPO_PATH
 from swiggy_trace.ml_pipeline import load_or_train_ml_bundle
+from swiggy_trace.mlops import get_mlops_overview
 from swiggy_trace.models import AnalyzeRequest, ApprovalRequest
 from swiggy_trace.orchestrator import TraceOrchestrator
 from swiggy_trace.real_repo_registry import REAL_DATASET_DIR, get_registered_repos, list_repo_commits
@@ -111,6 +113,8 @@ def main() -> None:
         },
         "repoTrees": repo_trees,
         "repoFiles": repo_files,
+        "historicalEda": compute_historical_eda(),
+        "mlopsOverview": get_mlops_overview(artifacts_dir=ML_ARTIFACTS_DIR),
     }
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote {out_path} ({out_path.stat().st_size} bytes)")

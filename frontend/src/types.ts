@@ -126,6 +126,21 @@ export interface FeatureVector {
   diff_is_comment_or_docstring_only: number;
 }
 
+export interface FeatureAttribution {
+  feature: string;
+  value: number;
+  shap_value: number;
+  direction: "increases_risk" | "decreases_risk" | "neutral";
+}
+
+export interface GraphMetrics {
+  changed_symbol_in_degree: number;
+  changed_symbol_fan_out: number;
+  test_usage_degree: number;
+  affected_subgraph_size: number;
+  centrality_score: number;
+}
+
 export interface TestRiskPrediction {
   test_nodeid: string;
   test_name: string;
@@ -137,6 +152,10 @@ export interface TestRiskPrediction {
   fusion_score?: number | null;
   runtime_covered_lines?: number;
   runtime_coverage_hit?: boolean;
+  graph_metrics?: GraphMetrics | null;
+  feature_attributions?: FeatureAttribution[];
+  shap_base_value?: number | null;
+  shap_method?: string | null;
   scoring_basis: "deterministic_core" | "experimental_ml_assisted" | "synthetic_demo";
   ml_is_experimental: boolean;
   confidence_level: "HIGH" | "MODERATE" | "LOW_UNCERTAIN";

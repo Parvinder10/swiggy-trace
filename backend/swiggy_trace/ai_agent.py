@@ -184,6 +184,11 @@ def _build_bounded_context(run: AnalysisRun) -> Tuple[Dict[str, object], List[st
             "fusion_score": p.fusion_score,
             "runtime_covered_lines": p.runtime_covered_lines,
             "min_dep_distance": p.min_dep_distance,
+            "graph_centrality": p.graph_metrics.centrality_score if p.graph_metrics else None,
+            "top_shap_drivers": [
+                {"feature": a.feature, "shap_value": a.shap_value}
+                for a in p.feature_attributions[:3]
+            ],
             "citations": [e.citation for e in p.evidence[:3]],
         }
         for p in run.predictions[:10]

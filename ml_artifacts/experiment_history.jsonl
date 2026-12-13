@@ -1,0 +1,1 @@
+{"timestamp_utc": "2026-12-13T21:49:23.928484+00:00", "dataset_source": "real_oss", "total_pairs": 12588, "confirmed_failures": 24, "decision_gate_status": "EXPERIMENTAL_RETAIN_DETERMINISTIC_CORE", "loro_det_pr_auc": 0.008, "loro_rf_pr_auc": 0.0015, "loro_hgb_pr_auc": 0.0027}

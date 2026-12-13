@@ -312,6 +312,69 @@ export const TestRiskWorkbench: React.FC<Props> = ({
                   </div>
                 )}
 
+                {activePred.graph_metrics && (
+                  <div>
+                    <div className="kpi-label" style={{ marginBottom: 4 }}>
+                      Graph Structural Intelligence
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <span className="chip">
+                        fan-out: {activePred.graph_metrics.changed_symbol_fan_out}
+                      </span>
+                      <span className="chip">
+                        in-degree: {activePred.graph_metrics.changed_symbol_in_degree}
+                      </span>
+                      <span className="chip">
+                        subgraph: {activePred.graph_metrics.affected_subgraph_size} nodes
+                      </span>
+                      <span className="chip chip-orange">
+                        centrality: {(activePred.graph_metrics.centrality_score * 100).toFixed(0)}%
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {activePred.feature_attributions && activePred.feature_attributions.length > 0 && (
+                  <div>
+                    <div className="kpi-label" style={{ marginBottom: 4 }}>
+                      Explainable AI · {activePred.shap_method || "SHAP"} (Base{" "}
+                      {activePred.shap_base_value != null ? activePred.shap_base_value.toFixed(3) : "—"})
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      {activePred.feature_attributions.map((attr) => (
+                        <div
+                          key={attr.feature}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            fontSize: 11.5,
+                            padding: "4px 8px",
+                            background: "var(--bg)",
+                            border: "1px solid var(--border)",
+                            borderRadius: "var(--radius-sm)",
+                          }}
+                        >
+                          <span className="mono">
+                            {attr.feature} = <strong>{attr.value}</strong>
+                          </span>
+                          <span
+                            className={`chip ${
+                              attr.direction === "increases_risk"
+                                ? "chip-error"
+                                : attr.direction === "decreases_risk"
+                                ? "chip-success"
+                                : ""
+                            }`}
+                          >
+                            {attr.shap_value >= 0 ? `+${attr.shap_value.toFixed(4)}` : attr.shap_value.toFixed(4)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <div className="kpi-label" style={{ marginBottom: 4 }}>
                     Pre-Execution Feature Signals

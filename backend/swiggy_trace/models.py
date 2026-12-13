@@ -129,6 +129,21 @@ class FeatureVector(BaseModel):
     diff_is_comment_or_docstring_only: int
 
 
+class FeatureAttribution(BaseModel):
+    feature: str
+    value: float
+    shap_value: float
+    direction: Literal["increases_risk", "decreases_risk", "neutral"]
+
+
+class GraphMetrics(BaseModel):
+    changed_symbol_in_degree: int = 0
+    changed_symbol_fan_out: int = 0
+    test_usage_degree: int = 0
+    affected_subgraph_size: int = 0
+    centrality_score: float = 0.0
+
+
 class TestRiskPrediction(BaseModel):
     test_nodeid: str
     test_name: str
@@ -140,6 +155,10 @@ class TestRiskPrediction(BaseModel):
     fusion_score: Optional[float] = None
     runtime_covered_lines: int = 0
     runtime_coverage_hit: bool = False
+    graph_metrics: Optional[GraphMetrics] = None
+    feature_attributions: List[FeatureAttribution] = Field(default_factory=list)
+    shap_base_value: Optional[float] = None
+    shap_method: Optional[str] = None
     scoring_basis: Literal["deterministic_core", "experimental_ml_assisted", "synthetic_demo"] = "deterministic_core"
     ml_is_experimental: bool = True
     confidence_level: Literal["HIGH", "MODERATE", "LOW_UNCERTAIN"] = "MODERATE"

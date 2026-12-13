@@ -16,7 +16,9 @@ import {
   analyzeChange,
   approveRemediation,
   approveRun,
+  fetchHistoricalEda,
   fetchMlReport,
+  fetchMlopsOverview,
   fetchRepoCommits,
   fetchRepos,
   fetchRuns,
@@ -64,6 +66,8 @@ export const App: React.FC = () => {
   const [runs, setRuns] = useState<AnalysisRun[]>([]);
   const [activeRun, setActiveRun] = useState<AnalysisRun | null>(null);
   const [mlReport, setMlReport] = useState<CombinedMlReport | null>(null);
+  const [edaReport, setEdaReport] = useState<Record<string, any> | null>(null);
+  const [mlopsReport, setMlopsReport] = useState<Record<string, any> | null>(null);
 
   const [section, setSection] = useState<NavSection>("overview");
   const [selectedTestNodeid, setSelectedTestNodeid] = useState<string | null>(null);
@@ -87,11 +91,13 @@ export const App: React.FC = () => {
     let cancelled = false;
     (async () => {
       try {
-        const [repoList, scList, existingRuns, report] = await Promise.all([
+        const [repoList, scList, existingRuns, report, eda, mlops] = await Promise.all([
           fetchRepos(),
           fetchScenarios(),
           fetchRuns(),
           fetchMlReport(),
+          fetchHistoricalEda(),
+          fetchMlopsOverview(),
         ]);
         if (cancelled) return;
         setRepos(repoList);
@@ -117,6 +123,8 @@ export const App: React.FC = () => {
         }
         setRuns(existingRuns);
         setMlReport(report);
+        setEdaReport(eda);
+        setMlopsReport(mlops);
         if (existingRuns.length > 0) {
           syncSelectionFromRun(existingRuns[0]);
         }
@@ -610,7 +618,9 @@ export const App: React.FC = () => {
             />
           )}
 
-          {section === "experiments" && <MlEvaluationView report={mlReport} />}
+          {section === "experiments" && (
+            <MlEvaluationView report={mlReport} eda={edaReport} mlops={mlopsReport} />
+          )}
 
           {!activeRun &&
             section !== "repositories" &&

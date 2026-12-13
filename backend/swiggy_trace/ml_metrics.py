@@ -39,6 +39,7 @@ def make_classifier(name: str, *, real_data: bool = False):
             max_depth=4,
             min_samples_leaf=15 if real_data else 10,
             learning_rate=0.06 if real_data else 0.08,
+            class_weight="balanced" if real_data else None,
             random_state=42,
         )
     raise ValueError(f"Unknown model name: {name}")

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-14T17:14:29.900730+00:00",
+  "generated_at_utc": "2026-12-13T21:49:23.817643+00:00",
   "dataset_source": "real_oss",
   "mixed_with_synthetic": false,
   "dataset_summary": {
@@ -211,11 +211,11 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "pr_auc": 0.0054,
-      "brier_score": 0.0019,
+      "pr_auc": 0.0168,
+      "brier_score": 0.0114,
       "confusion_matrix": {
-        "tn": 5283,
-        "fp": 0,
+        "tn": 5212,
+        "fp": 71,
         "fn": 10,
         "tp": 0
       },
@@ -367,21 +367,21 @@
       "precision": 0.0,
       "recall": 0.0,
       "f1": 0.0,
-      "pr_auc": 0.0019,
-      "brier_score": 0.002,
+      "pr_auc": 0.0027,
+      "brier_score": 0.0226,
       "confusion_matrix": {
-        "tn": 12564,
-        "fp": 0,
+        "tn": 12313,
+        "fp": 251,
         "fn": 24,
         "tp": 0
       },
       "false_negatives": 24,
       "precision_at_3": 0.0333,
       "recall_at_3": 0.0333,
-      "precision_at_5": 0.04,
-      "recall_at_5": 0.0667,
-      "precision_at_10": 0.07,
-      "recall_at_10": 0.2667
+      "precision_at_5": 0.02,
+      "recall_at_5": 0.0333,
+      "precision_at_10": 0.02,
+      "recall_at_10": 0.0667
     },
     "hybrid_graph_ranking": {
       "total_pairs": 12588,
@@ -520,24 +520,24 @@
     "ml_hist_gradient_boosting": {
       "total_pairs": 12588,
       "total_positives": 24,
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "pr_auc": 0.0037,
-      "brier_score": 0.0027,
+      "precision": 0.014,
+      "recall": 0.25,
+      "f1": 0.0265,
+      "pr_auc": 0.0078,
+      "brier_score": 0.0473,
       "confusion_matrix": {
-        "tn": 12560,
-        "fp": 4,
-        "fn": 24,
-        "tp": 0
+        "tn": 12141,
+        "fp": 423,
+        "fn": 18,
+        "tp": 6
       },
-      "false_negatives": 24,
+      "false_negatives": 18,
       "precision_at_3": 0.0,
       "recall_at_3": 0.0,
       "precision_at_5": 0.04,
-      "recall_at_5": 0.0667,
+      "recall_at_5": 0.05,
       "precision_at_10": 0.06,
-      "recall_at_10": 0.2833
+      "recall_at_10": 0.15
     },
     "hybrid_graph_ranking": {
       "total_pairs": 12588,
@@ -650,6 +650,96 @@
       "recall_at_5": 0.0333,
       "precision_at_10": 0.03,
       "recall_at_10": 0.1
+    }
+  },
+  "hyperparameter_tuning_gkf": {
+    "lr_c0.1": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0026,
+      "recall": 0.2917,
+      "f1": 0.0052,
+      "pr_auc": 0.0048,
+      "brier_score": 0.155,
+      "confusion_matrix": {
+        "tn": 9907,
+        "fp": 2657,
+        "fn": 17,
+        "tp": 7
+      },
+      "false_negatives": 17,
+      "precision_at_3": 0.1,
+      "recall_at_3": 0.0667,
+      "precision_at_5": 0.08,
+      "recall_at_5": 0.1,
+      "precision_at_10": 0.07,
+      "recall_at_10": 0.15
+    },
+    "lr_c1.0": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0026,
+      "recall": 0.2917,
+      "f1": 0.0051,
+      "pr_auc": 0.0048,
+      "brier_score": 0.1551,
+      "confusion_matrix": {
+        "tn": 9844,
+        "fp": 2720,
+        "fn": 17,
+        "tp": 7
+      },
+      "false_negatives": 17,
+      "precision_at_3": 0.1,
+      "recall_at_3": 0.0667,
+      "precision_at_5": 0.08,
+      "recall_at_5": 0.1,
+      "precision_at_10": 0.07,
+      "recall_at_10": 0.15
+    },
+    "rf_d4_leaf6": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0044,
+      "brier_score": 0.0616,
+      "confusion_matrix": {
+        "tn": 12217,
+        "fp": 347,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0667,
+      "recall_at_3": 0.0333,
+      "precision_at_5": 0.1,
+      "recall_at_5": 0.1167,
+      "precision_at_10": 0.06,
+      "recall_at_10": 0.1333
+    },
+    "rf_d8_leaf3": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0035,
+      "brier_score": 0.0154,
+      "confusion_matrix": {
+        "tn": 12460,
+        "fp": 104,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0333,
+      "recall_at_3": 0.0333,
+      "precision_at_5": 0.02,
+      "recall_at_5": 0.0333,
+      "precision_at_10": 0.04,
+      "recall_at_10": 0.0833
     }
   },
   "feature_importances_rf": [
