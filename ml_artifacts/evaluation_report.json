@@ -1,0 +1,433 @@
+{
+  "generated_at_utc": "2026-12-14T16:30:51.334111+00:00",
+  "is_synthetic": true,
+  "dataset_summary": {
+    "total_commits": 24,
+    "total_tests": 31,
+    "total_pairs": 744,
+    "positive_failures": 21,
+    "positive_rate": 0.0282,
+    "temporal_train_commits": 16,
+    "temporal_test_commits": 8,
+    "generation_protocol": "Each of the 24 chronological synthetic commits was applied in an isolated temp sandbox and executed against all 31 synthetic_repo pytest tests to record authentic pass/fail labels. Historical test features for commit t were aggregated strictly from commits < t.",
+    "limitations": "Small synthetic 6-service repository (31 tests, 24 commits = 744 pairs). Failures reflect deterministic business-logic/threshold mutations without infrastructure flakiness; metrics should not be extrapolated to large production monorepos."
+  },
+  "leakage_checks": {
+    "pre_execution_features_only": true,
+    "temporal_ordering_verified": true,
+    "group_disjoint_train_test_verified": true,
+    "past_only_history_window": true
+  },
+  "temporal_holdout_metrics": {
+    "baseline_changed_file_only": {
+      "precision": 0.1053,
+      "recall": 0.8,
+      "f1": 0.186,
+      "pr_auc": 0.0961,
+      "brier_score": 0.0818,
+      "confusion_matrix": {
+        "tn": 209,
+        "fp": 34,
+        "fn": 1,
+        "tp": 4
+      },
+      "precision_at_3": 0.2,
+      "recall_at_3": 0.6,
+      "precision_at_5": 0.16,
+      "recall_at_5": 0.8,
+      "precision_at_10": 0.08,
+      "recall_at_10": 0.8
+    },
+    "baseline_deterministic_dependency": {
+      "precision": 0.1538,
+      "recall": 0.8,
+      "f1": 0.2581,
+      "pr_auc": 0.2535,
+      "brier_score": 0.0559,
+      "confusion_matrix": {
+        "tn": 221,
+        "fp": 22,
+        "fn": 1,
+        "tp": 4
+      },
+      "precision_at_3": 0.2667,
+      "recall_at_3": 0.8,
+      "precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.1,
+      "recall_at_10": 1.0
+    },
+    "logistic_regression": {
+      "precision": 0.1316,
+      "recall": 1.0,
+      "f1": 0.2326,
+      "pr_auc": 0.4918,
+      "brier_score": 0.0936,
+      "confusion_matrix": {
+        "tn": 210,
+        "fp": 33,
+        "fn": 0,
+        "tp": 5
+      },
+      "precision_at_3": 0.2667,
+      "recall_at_3": 0.8,
+      "precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.1,
+      "recall_at_10": 1.0
+    },
+    "random_forest": {
+      "precision": 0.1538,
+      "recall": 0.8,
+      "f1": 0.2581,
+      "pr_auc": 0.5846,
+      "brier_score": 0.0518,
+      "confusion_matrix": {
+        "tn": 221,
+        "fp": 22,
+        "fn": 1,
+        "tp": 4
+      },
+      "precision_at_3": 0.2667,
+      "recall_at_3": 0.8,
+      "precision_at_5": 0.16,
+      "recall_at_5": 0.8,
+      "precision_at_10": 0.1,
+      "recall_at_10": 1.0
+    },
+    "baseline_hybrid_rf_graph": {
+      "precision": 0.2,
+      "recall": 0.8,
+      "f1": 0.32,
+      "pr_auc": 0.6885,
+      "brier_score": 0.0423,
+      "confusion_matrix": {
+        "tn": 227,
+        "fp": 16,
+        "fn": 1,
+        "tp": 4
+      },
+      "precision_at_3": 0.2667,
+      "recall_at_3": 0.8,
+      "precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "precision_at_10": 0.1,
+      "recall_at_10": 1.0
+    },
+    "hist_gradient_boosting": {
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1": 0.6667,
+      "pr_auc": 0.7119,
+      "brier_score": 0.0096,
+      "confusion_matrix": {
+        "tn": 242,
+        "fp": 1,
+        "fn": 2,
+        "tp": 3
+      },
+      "precision_at_3": 0.2667,
+      "recall_at_3": 0.8,
+      "precision_at_5": 0.16,
+      "recall_at_5": 0.8,
+      "precision_at_10": 0.1,
+      "recall_at_10": 1.0
+    }
+  },
+  "group_kfold_cv_metrics": {
+    "logistic_regression": {
+      "precision": 0.1837,
+      "recall": 0.8571,
+      "f1": 0.3025,
+      "pr_auc": 0.3617,
+      "brier_score": 0.0814,
+      "confusion_matrix": {
+        "tn": 643,
+        "fp": 80,
+        "fn": 3,
+        "tp": 18
+      },
+      "precision_at_3": 0.3125,
+      "recall_at_3": 0.7812,
+      "precision_at_5": 0.2375,
+      "recall_at_5": 0.9375,
+      "precision_at_10": 0.1313,
+      "recall_at_10": 1.0
+    },
+    "random_forest": {
+      "precision": 0.2308,
+      "recall": 0.8571,
+      "f1": 0.3636,
+      "pr_auc": 0.408,
+      "brier_score": 0.0577,
+      "confusion_matrix": {
+        "tn": 663,
+        "fp": 60,
+        "fn": 3,
+        "tp": 18
+      },
+      "precision_at_3": 0.3333,
+      "recall_at_3": 0.8125,
+      "precision_at_5": 0.2125,
+      "recall_at_5": 0.8438,
+      "precision_at_10": 0.1313,
+      "recall_at_10": 1.0
+    },
+    "hist_gradient_boosting": {
+      "precision": 0.4286,
+      "recall": 0.2857,
+      "f1": 0.3429,
+      "pr_auc": 0.3681,
+      "brier_score": 0.0242,
+      "confusion_matrix": {
+        "tn": 715,
+        "fp": 8,
+        "fn": 15,
+        "tp": 6
+      },
+      "precision_at_3": 0.3333,
+      "recall_at_3": 0.8125,
+      "precision_at_5": 0.2375,
+      "recall_at_5": 0.9062,
+      "precision_at_10": 0.1313,
+      "recall_at_10": 1.0
+    }
+  },
+  "ablation_experiments": {
+    "all_features": {
+      "precision": 0.2308,
+      "recall": 0.8571,
+      "f1": 0.3636,
+      "pr_auc": 0.408,
+      "brier_score": 0.0577,
+      "confusion_matrix": {
+        "tn": 663,
+        "fp": 60,
+        "fn": 3,
+        "tp": 18
+      },
+      "precision_at_3": 0.3333,
+      "recall_at_3": 0.8125,
+      "precision_at_5": 0.2125,
+      "recall_at_5": 0.8438,
+      "precision_at_10": 0.1313,
+      "recall_at_10": 1.0
+    },
+    "without_dependency_graph": {
+      "precision": 0.1327,
+      "recall": 0.619,
+      "f1": 0.2185,
+      "pr_auc": 0.1329,
+      "brier_score": 0.1087,
+      "confusion_matrix": {
+        "tn": 638,
+        "fp": 85,
+        "fn": 8,
+        "tp": 13
+      },
+      "precision_at_3": 0.2292,
+      "recall_at_3": 0.5938,
+      "precision_at_5": 0.1625,
+      "recall_at_5": 0.7188,
+      "precision_at_10": 0.0938,
+      "recall_at_10": 0.7812
+    },
+    "without_historical_behavior": {
+      "precision": 0.2099,
+      "recall": 0.8095,
+      "f1": 0.3333,
+      "pr_auc": 0.456,
+      "brier_score": 0.0671,
+      "confusion_matrix": {
+        "tn": 659,
+        "fp": 64,
+        "fn": 4,
+        "tp": 17
+      },
+      "precision_at_3": 0.3333,
+      "recall_at_3": 0.8125,
+      "precision_at_5": 0.2125,
+      "recall_at_5": 0.8438,
+      "precision_at_10": 0.1313,
+      "recall_at_10": 1.0
+    },
+    "diff_size_only": {
+      "precision": 0.0281,
+      "recall": 0.9524,
+      "f1": 0.0545,
+      "pr_auc": 0.0278,
+      "brier_score": 0.2623,
+      "confusion_matrix": {
+        "tn": 30,
+        "fp": 693,
+        "fn": 1,
+        "tp": 20
+      },
+      "precision_at_3": 0.0625,
+      "recall_at_3": 0.125,
+      "precision_at_5": 0.05,
+      "recall_at_5": 0.1875,
+      "precision_at_10": 0.0563,
+      "recall_at_10": 0.4062
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "num_paths_to_changed_symbols",
+      "importance": 0.2254
+    },
+    {
+      "feature": "min_dep_distance",
+      "importance": 0.2225
+    },
+    {
+      "feature": "affected_symbol_overlap_ratio",
+      "importance": 0.1774
+    },
+    {
+      "feature": "direct_symbol_hit",
+      "importance": 0.1324
+    },
+    {
+      "feature": "test_historical_fail_rate",
+      "importance": 0.0513
+    },
+    {
+      "feature": "is_same_service",
+      "importance": 0.0505
+    },
+    {
+      "feature": "diff_is_comment_or_docstring_only",
+      "importance": 0.0437
+    },
+    {
+      "feature": "test_avg_duration_ms",
+      "importance": 0.0263
+    },
+    {
+      "feature": "direct_file_hit",
+      "importance": 0.0219
+    },
+    {
+      "feature": "test_is_integration",
+      "importance": 0.0135
+    },
+    {
+      "feature": "cross_service_blast_radius",
+      "importance": 0.0089
+    },
+    {
+      "feature": "diff_touches_constants",
+      "importance": 0.0074
+    },
+    {
+      "feature": "change_symbols_count",
+      "importance": 0.004
+    },
+    {
+      "feature": "change_lines_added",
+      "importance": 0.0036
+    },
+    {
+      "feature": "change_lines_deleted",
+      "importance": 0.0034
+    },
+    {
+      "feature": "diff_touches_signature_or_return",
+      "importance": 0.0029
+    },
+    {
+      "feature": "is_pricing_or_payment_critical",
+      "importance": 0.0028
+    },
+    {
+      "feature": "test_recent_fail_streak",
+      "importance": 0.0021
+    },
+    {
+      "feature": "change_files_count",
+      "importance": 0.0
+    }
+  ],
+  "calibration_bins_rf_holdout": [
+    {
+      "bin": "0.0-0.2",
+      "count": 201,
+      "mean_predicted_prob": 0.0101,
+      "observed_fail_rate": 0.0
+    },
+    {
+      "bin": "0.2-0.4",
+      "count": 19,
+      "mean_predicted_prob": 0.2877,
+      "observed_fail_rate": 0.0526
+    },
+    {
+      "bin": "0.4-0.6",
+      "count": 11,
+      "mean_predicted_prob": 0.5331,
+      "observed_fail_rate": 0.0
+    },
+    {
+      "bin": "0.6-0.8",
+      "count": 8,
+      "mean_predicted_prob": 0.6644,
+      "observed_fail_rate": 0.0
+    },
+    {
+      "bin": "0.8-1.0",
+      "count": 9,
+      "mean_predicted_prob": 0.9024,
+      "observed_fail_rate": 0.4444
+    }
+  ],
+  "error_analysis": {
+    "sample_false_positives": [
+      {
+        "commit_id": "hist-23",
+        "test_nodeid": "tests/test_pricing.py::test_coupon_flat75_respects_min_order",
+        "predicted_prob": 0.9378,
+        "min_dep_distance": 2,
+        "reason": "Test is graph-connected to changed symbol, but change was a non-breaking refactor or didn't trigger asserted edge condition."
+      },
+      {
+        "commit_id": "hist-21",
+        "test_nodeid": "tests/test_orders.py::test_cancel_order_triggers_refund",
+        "predicted_prob": 0.9001,
+        "min_dep_distance": 1,
+        "reason": "Test is graph-connected to changed symbol, but change was a non-breaking refactor or didn't trigger asserted edge condition."
+      },
+      {
+        "commit_id": "hist-21",
+        "test_nodeid": "tests/test_orders.py::test_place_order_rejects_excessive_distance",
+        "predicted_prob": 0.8998,
+        "min_dep_distance": 1,
+        "reason": "Test is graph-connected to changed symbol, but change was a non-breaking refactor or didn't trigger asserted edge condition."
+      },
+      {
+        "commit_id": "hist-23",
+        "test_nodeid": "tests/test_pricing.py::test_coupon_welcome50_applies_with_cap",
+        "predicted_prob": 0.8764,
+        "min_dep_distance": 2,
+        "reason": "Test is graph-connected to changed symbol, but change was a non-breaking refactor or didn't trigger asserted edge condition."
+      },
+      {
+        "commit_id": "hist-21",
+        "test_nodeid": "tests/test_orders.py::test_place_order_succeeds",
+        "predicted_prob": 0.844,
+        "min_dep_distance": 1,
+        "reason": "Test is graph-connected to changed symbol, but change was a non-breaking refactor or didn't trigger asserted edge condition."
+      }
+    ],
+    "sample_false_negatives": [
+      {
+        "commit_id": "hist-23",
+        "test_nodeid": "tests/test_integration_checkout.py::test_full_checkout_surge_eta_and_settlement_fee",
+        "predicted_prob": 0.351,
+        "min_dep_distance": 4,
+        "reason": "Test failed during execution despite low predicted score (e.g. indirect constant propagation or subtle threshold shift)."
+      }
+    ]
+  },
+  "boosting_justification": "HistGradientBoostingClassifier is compared against LogisticRegression and RandomForestClassifier using identical GroupKFold & temporal splits. On 744 pairs, RandomForest and LogisticRegression are included as interpretable baselines alongside boosting to verify whether non-linear boosting gains justify extra complexity."
+}

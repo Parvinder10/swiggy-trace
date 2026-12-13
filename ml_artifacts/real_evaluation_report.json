@@ -1,0 +1,907 @@
+{
+  "generated_at_utc": "2026-12-14T17:14:29.900730+00:00",
+  "dataset_source": "real_oss",
+  "mixed_with_synthetic": false,
+  "dataset_summary": {
+    "total_supervised_pairs": 12588,
+    "confirmed_change_failures": 24,
+    "confirmed_passes": 12564,
+    "positive_failure_rate": 0.00191,
+    "pair_duplicates_removed": 0,
+    "missing_values_per_feature": {
+      "change_lines_added": 0,
+      "change_lines_deleted": 0,
+      "change_files_count": 0,
+      "change_symbols_count": 0,
+      "cross_service_blast_radius": 0,
+      "is_same_service": 0,
+      "direct_file_hit": 0,
+      "direct_symbol_hit": 0,
+      "min_dep_distance": 0,
+      "num_paths_to_changed_symbols": 0,
+      "affected_symbol_overlap_ratio": 0,
+      "test_historical_fail_rate": 0,
+      "test_recent_fail_streak": 0,
+      "test_avg_duration_ms": 0,
+      "test_is_integration": 0,
+      "is_pricing_or_payment_critical": 0,
+      "diff_touches_signature_or_return": 0,
+      "diff_touches_constants": 0,
+      "diff_is_comment_or_docstring_only": 0
+    },
+    "zero_missing_values": true
+  },
+  "repositories": [
+    {
+      "repo_id": "real-pluggy",
+      "display_name": "pytest-dev/pluggy (Real OSS)",
+      "license": "MIT",
+      "processed_commits": 35,
+      "label_counts": {
+        "CONFIRMED_PASS": 4419,
+        "CONFIRMED_CHANGE_FAILURE": 14,
+        "UNRELATED_EXISTING_FAILURE": 0,
+        "TEST_INFRASTRUCTURE_FAILURE": 2,
+        "FLAKY_OR_NONDETERMINISTIC": 0,
+        "SKIPPED_OR_UNKNOWN": 0
+      }
+    },
+    {
+      "repo_id": "real-itsdangerous",
+      "display_name": "pallets/itsdangerous (Real OSS)",
+      "license": "BSD-3-Clause",
+      "processed_commits": 30,
+      "label_counts": {
+        "CONFIRMED_PASS": 1323,
+        "CONFIRMED_CHANGE_FAILURE": 3,
+        "UNRELATED_EXISTING_FAILURE": 0,
+        "TEST_INFRASTRUCTURE_FAILURE": 7,
+        "FLAKY_OR_NONDETERMINISTIC": 0,
+        "SKIPPED_OR_UNKNOWN": 2
+      }
+    },
+    {
+      "repo_id": "real-click",
+      "display_name": "pallets/click (Real OSS)",
+      "license": "BSD-3-Clause",
+      "processed_commits": 12,
+      "label_counts": {
+        "CONFIRMED_PASS": 6822,
+        "CONFIRMED_CHANGE_FAILURE": 7,
+        "UNRELATED_EXISTING_FAILURE": 0,
+        "TEST_INFRASTRUCTURE_FAILURE": 2,
+        "FLAKY_OR_NONDETERMINISTIC": 0,
+        "SKIPPED_OR_UNKNOWN": 480
+      }
+    }
+  ],
+  "leakage_checks": {
+    "pre_execution_features_only": true,
+    "temporal_ordering_verified": true,
+    "group_disjoint_commits_verified": true,
+    "cross_repo_disjoint_verified": true,
+    "zero_synthetic_contamination": true
+  },
+  "decision_gate": {
+    "ml_validation_status": "EXPERIMENTAL_RETAIN_DETERMINISTIC_CORE",
+    "primary_recommended_core": "deterministic_dependency",
+    "sufficient_real_positive_samples": false,
+    "ml_beats_deterministic_cross_repo": false,
+    "rationale": "Only 24 confirmed change-attributed failures were observed across 12588 real pairs (target threshold >= 30+ independent failure events for reliable supervised calibration). Cross-repo Leave-One-Repo-Out ML PR-AUC (0.0020) did not robustly exceed deterministic dependency ranking (0.0080) or Recall@5 (0.0000). Therefore, deterministic AST dependency analysis remains the reliable core, and supervised ML scores are explicitly labeled EXPERIMENTAL.",
+    "additional_data_required": [
+      "Larger corpus of failure-inducing historical commits (>=100 confirmed failures across >=10 diverse repositories).",
+      "Dynamic test-coverage mappings (e.g. pytest-cov per-test lines) to resolve dynamic hooks/callbacks/decorators missed by static AST.",
+      "CI build logs containing historical test flakiness rates and runtime environment metadata."
+    ]
+  },
+  "temporal_holdout_metrics": {
+    "baseline_changed_file_only": {
+      "total_pairs": 5293,
+      "total_positives": 10,
+      "precision": 0.0143,
+      "recall": 0.8,
+      "f1": 0.028,
+      "pr_auc": 0.0118,
+      "brier_score": 0.0781,
+      "confusion_matrix": {
+        "tn": 4730,
+        "fp": 553,
+        "fn": 2,
+        "tp": 8
+      },
+      "false_negatives": 2,
+      "precision_at_3": 0.25,
+      "recall_at_3": 0.2083,
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.25,
+      "precision_at_10": 0.175,
+      "recall_at_10": 0.4583
+    },
+    "baseline_deterministic_dependency": {
+      "total_pairs": 5293,
+      "total_positives": 10,
+      "precision": 0.0094,
+      "recall": 0.8,
+      "f1": 0.0186,
+      "pr_auc": 0.0264,
+      "brier_score": 0.0921,
+      "confusion_matrix": {
+        "tn": 4441,
+        "fp": 842,
+        "fn": 2,
+        "tp": 8
+      },
+      "false_negatives": 2,
+      "precision_at_3": 0.25,
+      "recall_at_3": 0.2083,
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.25,
+      "precision_at_10": 0.175,
+      "recall_at_10": 0.4583
+    },
+    "baseline_historical_behavior": {
+      "total_pairs": 5293,
+      "total_positives": 10,
+      "precision": 0.1053,
+      "recall": 0.2,
+      "f1": 0.1379,
+      "pr_auc": 0.0379,
+      "brier_score": 0.0042,
+      "confusion_matrix": {
+        "tn": 5266,
+        "fp": 17,
+        "fn": 8,
+        "tp": 2
+      },
+      "false_negatives": 8,
+      "precision_at_3": 0.0833,
+      "recall_at_3": 0.125,
+      "precision_at_5": 0.1,
+      "recall_at_5": 0.25,
+      "precision_at_10": 0.05,
+      "recall_at_10": 0.25
+    },
+    "ml_logistic_regression": {
+      "total_pairs": 5293,
+      "total_positives": 10,
+      "precision": 0.0028,
+      "recall": 0.1,
+      "f1": 0.0054,
+      "pr_auc": 0.0025,
+      "brier_score": 0.0694,
+      "confusion_matrix": {
+        "tn": 4926,
+        "fp": 357,
+        "fn": 9,
+        "tp": 1
+      },
+      "false_negatives": 9,
+      "precision_at_3": 0.1667,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.15,
+      "recall_at_5": 0.125,
+      "precision_at_10": 0.125,
+      "recall_at_10": 0.2083
+    },
+    "ml_random_forest": {
+      "total_pairs": 5293,
+      "total_positives": 10,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0107,
+      "brier_score": 0.0192,
+      "confusion_matrix": {
+        "tn": 5250,
+        "fp": 33,
+        "fn": 10,
+        "tp": 0
+      },
+      "false_negatives": 10,
+      "precision_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "precision_at_10": 0.1,
+      "recall_at_10": 0.25
+    },
+    "ml_hist_gradient_boosting": {
+      "total_pairs": 5293,
+      "total_positives": 10,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0054,
+      "brier_score": 0.0019,
+      "confusion_matrix": {
+        "tn": 5283,
+        "fp": 0,
+        "fn": 10,
+        "tp": 0
+      },
+      "false_negatives": 10,
+      "precision_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "precision_at_10": 0.0,
+      "recall_at_10": 0.0
+    },
+    "hybrid_graph_ranking": {
+      "total_pairs": 5293,
+      "total_positives": 10,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0268,
+      "brier_score": 0.0229,
+      "confusion_matrix": {
+        "tn": 5177,
+        "fp": 106,
+        "fn": 10,
+        "tp": 0
+      },
+      "false_negatives": 10,
+      "precision_at_3": 0.0833,
+      "recall_at_3": 0.125,
+      "precision_at_5": 0.15,
+      "recall_at_5": 0.2917,
+      "precision_at_10": 0.175,
+      "recall_at_10": 0.4583
+    }
+  },
+  "leave_one_repo_out_metrics": {
+    "baseline_changed_file_only": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0079,
+      "recall": 0.4167,
+      "f1": 0.0155,
+      "pr_auc": 0.0044,
+      "brier_score": 0.0755,
+      "confusion_matrix": {
+        "tn": 11305,
+        "fp": 1259,
+        "fn": 14,
+        "tp": 10
+      },
+      "false_negatives": 14,
+      "precision_at_3": 0.1,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.1,
+      "recall_at_5": 0.1333,
+      "precision_at_10": 0.11,
+      "recall_at_10": 0.3167
+    },
+    "baseline_deterministic_dependency": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0057,
+      "recall": 0.4583,
+      "f1": 0.0112,
+      "pr_auc": 0.008,
+      "brier_score": 0.0888,
+      "confusion_matrix": {
+        "tn": 10631,
+        "fp": 1933,
+        "fn": 13,
+        "tp": 11
+      },
+      "false_negatives": 13,
+      "precision_at_3": 0.1,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.1,
+      "recall_at_5": 0.1333,
+      "precision_at_10": 0.11,
+      "recall_at_10": 0.3167
+    },
+    "baseline_historical_behavior": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0426,
+      "recall": 0.0833,
+      "f1": 0.0563,
+      "pr_auc": 0.0126,
+      "brier_score": 0.0046,
+      "confusion_matrix": {
+        "tn": 12519,
+        "fp": 45,
+        "fn": 22,
+        "tp": 2
+      },
+      "false_negatives": 22,
+      "precision_at_3": 0.0667,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.08,
+      "recall_at_5": 0.1667,
+      "precision_at_10": 0.06,
+      "recall_at_10": 0.2333
+    },
+    "ml_logistic_regression": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0012,
+      "recall": 0.0833,
+      "f1": 0.0023,
+      "pr_auc": 0.002,
+      "brier_score": 0.1016,
+      "confusion_matrix": {
+        "tn": 10846,
+        "fp": 1718,
+        "fn": 22,
+        "tp": 2
+      },
+      "false_negatives": 22,
+      "precision_at_3": 0.0333,
+      "recall_at_3": 0.0333,
+      "precision_at_5": 0.04,
+      "recall_at_5": 0.1333,
+      "precision_at_10": 0.02,
+      "recall_at_10": 0.1333
+    },
+    "ml_random_forest": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0015,
+      "brier_score": 0.0192,
+      "confusion_matrix": {
+        "tn": 12516,
+        "fp": 48,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "precision_at_10": 0.01,
+      "recall_at_10": 0.0333
+    },
+    "ml_hist_gradient_boosting": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0019,
+      "brier_score": 0.002,
+      "confusion_matrix": {
+        "tn": 12564,
+        "fp": 0,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0333,
+      "recall_at_3": 0.0333,
+      "precision_at_5": 0.04,
+      "recall_at_5": 0.0667,
+      "precision_at_10": 0.07,
+      "recall_at_10": 0.2667
+    },
+    "hybrid_graph_ranking": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0052,
+      "brier_score": 0.0191,
+      "confusion_matrix": {
+        "tn": 12559,
+        "fp": 5,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0667,
+      "recall_at_3": 0.0667,
+      "precision_at_5": 0.08,
+      "recall_at_5": 0.1333,
+      "precision_at_10": 0.09,
+      "recall_at_10": 0.25
+    }
+  },
+  "group_kfold_cv_metrics": {
+    "baseline_changed_file_only": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0079,
+      "recall": 0.4167,
+      "f1": 0.0155,
+      "pr_auc": 0.0044,
+      "brier_score": 0.0755,
+      "confusion_matrix": {
+        "tn": 11305,
+        "fp": 1259,
+        "fn": 14,
+        "tp": 10
+      },
+      "false_negatives": 14,
+      "precision_at_3": 0.1,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.1,
+      "recall_at_5": 0.1333,
+      "precision_at_10": 0.11,
+      "recall_at_10": 0.3167
+    },
+    "baseline_deterministic_dependency": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0057,
+      "recall": 0.4583,
+      "f1": 0.0112,
+      "pr_auc": 0.008,
+      "brier_score": 0.0888,
+      "confusion_matrix": {
+        "tn": 10631,
+        "fp": 1933,
+        "fn": 13,
+        "tp": 11
+      },
+      "false_negatives": 13,
+      "precision_at_3": 0.1,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.1,
+      "recall_at_5": 0.1333,
+      "precision_at_10": 0.11,
+      "recall_at_10": 0.3167
+    },
+    "baseline_historical_behavior": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0426,
+      "recall": 0.0833,
+      "f1": 0.0563,
+      "pr_auc": 0.0126,
+      "brier_score": 0.0046,
+      "confusion_matrix": {
+        "tn": 12519,
+        "fp": 45,
+        "fn": 22,
+        "tp": 2
+      },
+      "false_negatives": 22,
+      "precision_at_3": 0.0667,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.08,
+      "recall_at_5": 0.1667,
+      "precision_at_10": 0.06,
+      "recall_at_10": 0.2333
+    },
+    "ml_logistic_regression": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0026,
+      "recall": 0.2917,
+      "f1": 0.0051,
+      "pr_auc": 0.0048,
+      "brier_score": 0.1551,
+      "confusion_matrix": {
+        "tn": 9844,
+        "fp": 2720,
+        "fn": 17,
+        "tp": 7
+      },
+      "false_negatives": 17,
+      "precision_at_3": 0.1,
+      "recall_at_3": 0.0667,
+      "precision_at_5": 0.08,
+      "recall_at_5": 0.1,
+      "precision_at_10": 0.07,
+      "recall_at_10": 0.15
+    },
+    "ml_random_forest": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0048,
+      "brier_score": 0.0302,
+      "confusion_matrix": {
+        "tn": 12419,
+        "fp": 145,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0333,
+      "recall_at_3": 0.0333,
+      "precision_at_5": 0.02,
+      "recall_at_5": 0.0333,
+      "precision_at_10": 0.04,
+      "recall_at_10": 0.0833
+    },
+    "ml_hist_gradient_boosting": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0037,
+      "brier_score": 0.0027,
+      "confusion_matrix": {
+        "tn": 12560,
+        "fp": 4,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_5": 0.04,
+      "recall_at_5": 0.0667,
+      "precision_at_10": 0.06,
+      "recall_at_10": 0.2833
+    },
+    "hybrid_graph_ranking": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0129,
+      "brier_score": 0.0241,
+      "confusion_matrix": {
+        "tn": 12549,
+        "fp": 15,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0667,
+      "recall_at_3": 0.0833,
+      "precision_at_5": 0.1,
+      "recall_at_5": 0.1833,
+      "precision_at_10": 0.07,
+      "recall_at_10": 0.2167
+    }
+  },
+  "ablation_experiments_gkf": {
+    "all_features": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0048,
+      "brier_score": 0.0302,
+      "confusion_matrix": {
+        "tn": 12419,
+        "fp": 145,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0333,
+      "recall_at_3": 0.0333,
+      "precision_at_5": 0.02,
+      "recall_at_5": 0.0333,
+      "precision_at_10": 0.04,
+      "recall_at_10": 0.0833
+    },
+    "without_dependency_graph": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0048,
+      "brier_score": 0.0333,
+      "confusion_matrix": {
+        "tn": 12460,
+        "fp": 104,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_5": 0.04,
+      "recall_at_5": 0.0667,
+      "precision_at_10": 0.02,
+      "recall_at_10": 0.0667
+    },
+    "without_historical_behavior": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0033,
+      "brier_score": 0.03,
+      "confusion_matrix": {
+        "tn": 12250,
+        "fp": 314,
+        "fn": 24,
+        "tp": 0
+      },
+      "false_negatives": 24,
+      "precision_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_5": 0.02,
+      "recall_at_5": 0.0333,
+      "precision_at_10": 0.03,
+      "recall_at_10": 0.1
+    },
+    "diff_size_only": {
+      "total_pairs": 12588,
+      "total_positives": 24,
+      "precision": 0.0022,
+      "recall": 0.125,
+      "f1": 0.0043,
+      "pr_auc": 0.0025,
+      "brier_score": 0.064,
+      "confusion_matrix": {
+        "tn": 11196,
+        "fp": 1368,
+        "fn": 21,
+        "tp": 3
+      },
+      "false_negatives": 21,
+      "precision_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_5": 0.02,
+      "recall_at_5": 0.0333,
+      "precision_at_10": 0.03,
+      "recall_at_10": 0.1
+    }
+  },
+  "feature_importances_rf": [
+    {
+      "feature": "change_lines_added",
+      "importance": 0.2376
+    },
+    {
+      "feature": "cross_service_blast_radius",
+      "importance": 0.1498
+    },
+    {
+      "feature": "change_lines_deleted",
+      "importance": 0.1389
+    },
+    {
+      "feature": "test_avg_duration_ms",
+      "importance": 0.1187
+    },
+    {
+      "feature": "change_symbols_count",
+      "importance": 0.0817
+    },
+    {
+      "feature": "change_files_count",
+      "importance": 0.0622
+    },
+    {
+      "feature": "affected_symbol_overlap_ratio",
+      "importance": 0.0533
+    },
+    {
+      "feature": "min_dep_distance",
+      "importance": 0.0404
+    },
+    {
+      "feature": "direct_file_hit",
+      "importance": 0.0374
+    },
+    {
+      "feature": "diff_touches_signature_or_return",
+      "importance": 0.0222
+    },
+    {
+      "feature": "direct_symbol_hit",
+      "importance": 0.0203
+    },
+    {
+      "feature": "test_recent_fail_streak",
+      "importance": 0.0184
+    },
+    {
+      "feature": "test_historical_fail_rate",
+      "importance": 0.0183
+    },
+    {
+      "feature": "diff_is_comment_or_docstring_only",
+      "importance": 0.0007
+    },
+    {
+      "feature": "is_same_service",
+      "importance": 0.0
+    },
+    {
+      "feature": "num_paths_to_changed_symbols",
+      "importance": 0.0
+    },
+    {
+      "feature": "test_is_integration",
+      "importance": 0.0
+    },
+    {
+      "feature": "is_pricing_or_payment_critical",
+      "importance": 0.0
+    },
+    {
+      "feature": "diff_touches_constants",
+      "importance": 0.0
+    }
+  ],
+  "calibration_bins_loro_rf": [
+    {
+      "bin": "0.0-0.2",
+      "count": 10857,
+      "mean_predicted_prob": 0.0671,
+      "observed_fail_rate": 0.0021
+    },
+    {
+      "bin": "0.2-0.4",
+      "count": 1584,
+      "mean_predicted_prob": 0.2595,
+      "observed_fail_rate": 0.0006
+    },
+    {
+      "bin": "0.4-0.6",
+      "count": 145,
+      "mean_predicted_prob": 0.4764,
+      "observed_fail_rate": 0.0
+    },
+    {
+      "bin": "0.6-0.8",
+      "count": 2,
+      "mean_predicted_prob": 0.6565,
+      "observed_fail_rate": 0.0
+    },
+    {
+      "bin": "0.8-1.0",
+      "count": 0,
+      "mean_predicted_prob": null,
+      "observed_fail_rate": null
+    }
+  ],
+  "error_analysis_loro_rf": {
+    "sample_false_negatives": [
+      {
+        "repo_id": "real-pluggy",
+        "commit_sha": "d5220f7b",
+        "subject": "Add detail to traced values where str() is ambiguous",
+        "test_nodeid": "testing/test_tracer.py::test_dictargs_escape_surrogate_values",
+        "predicted_prob": 0.0143,
+        "min_dep_distance": 1,
+        "is_same_service": 0
+      },
+      {
+        "repo_id": "real-click",
+        "commit_sha": "23c6b930",
+        "subject": "Remove parser deprecations. Make split_arg_string public.",
+        "test_nodeid": "tests/test_deprecations.py::test_attr_deprecated",
+        "predicted_prob": 0.0155,
+        "min_dep_distance": 99,
+        "is_same_service": 0
+      },
+      {
+        "repo_id": "real-pluggy",
+        "commit_sha": "d5220f7b",
+        "subject": "Add detail to traced values where str() is ambiguous",
+        "test_nodeid": "testing/test_pluginmanager.py::test_hook_tracing_escapes_surrogate_values",
+        "predicted_prob": 0.016,
+        "min_dep_distance": 1,
+        "is_same_service": 0
+      },
+      {
+        "repo_id": "real-pluggy",
+        "commit_sha": "b2d1c4c5",
+        "subject": "remove pydantic-specific logic and support hookspecs too",
+        "test_nodeid": "testing/test_pluginmanager.py::test_register_skips_pydantic_fields",
+        "predicted_prob": 0.0238,
+        "min_dep_distance": 2,
+        "is_same_service": 0
+      },
+      {
+        "repo_id": "real-pluggy",
+        "commit_sha": "f75132c1",
+        "subject": "Keep trace output str-based",
+        "test_nodeid": "testing/test_tracer.py::test_broken_repr_value_does_not_raise",
+        "predicted_prob": 0.0289,
+        "min_dep_distance": 1,
+        "is_same_service": 0
+      },
+      {
+        "repo_id": "real-pluggy",
+        "commit_sha": "f75132c1",
+        "subject": "Keep trace output str-based",
+        "test_nodeid": "testing/test_tracer.py::test_dictargs_escape_surrogate_values",
+        "predicted_prob": 0.0289,
+        "min_dep_distance": 1,
+        "is_same_service": 0
+      },
+      {
+        "repo_id": "real-pluggy",
+        "commit_sha": "f75132c1",
+        "subject": "Keep trace output str-based",
+        "test_nodeid": "testing/test_tracer.py::test_dictargs_use_repr",
+        "predicted_prob": 0.0289,
+        "min_dep_distance": 1,
+        "is_same_service": 0
+      },
+      {
+        "repo_id": "real-pluggy",
+        "commit_sha": "f75132c1",
+        "subject": "Keep trace output str-based",
+        "test_nodeid": "testing/test_tracer.py::test_non_ascii_values_are_kept",
+        "predicted_prob": 0.0289,
+        "min_dep_distance": 1,
+        "is_same_service": 0
+      }
+    ],
+    "sample_false_positives": [
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "4fef308d",
+        "subject": "add secret_key compat property",
+        "test_nodeid": "tests/test_itsdangerous/test_signer.py::TestSigner::test_secret_keys",
+        "predicted_prob": 0.7045,
+        "min_dep_distance": 1
+      },
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "e22b3521",
+        "subject": "Signer can accept secret keys",
+        "test_nodeid": "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+        "predicted_prob": 0.6086,
+        "min_dep_distance": 99
+      },
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "e22b3521",
+        "subject": "Signer can accept secret keys",
+        "test_nodeid": "tests/test_itsdangerous/test_encoding.py::test_base64",
+        "predicted_prob": 0.5988,
+        "min_dep_distance": 99
+      },
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "e22b3521",
+        "subject": "Signer can accept secret keys",
+        "test_nodeid": "tests/test_itsdangerous/test_encoding.py::test_base64_bad",
+        "predicted_prob": 0.5988,
+        "min_dep_distance": 99
+      },
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "e22b3521",
+        "subject": "Signer can accept secret keys",
+        "test_nodeid": "tests/test_itsdangerous/test_encoding.py::test_int_bytes",
+        "predicted_prob": 0.5988,
+        "min_dep_distance": 99
+      },
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "e22b3521",
+        "subject": "Signer can accept secret keys",
+        "test_nodeid": "tests/test_itsdangerous/test_jws.py::TestJWSSerializer::test_algorithm_mismatch",
+        "predicted_prob": 0.5988,
+        "min_dep_distance": 99
+      },
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "e22b3521",
+        "subject": "Signer can accept secret keys",
+        "test_nodeid": "tests/test_itsdangerous/test_serializer.py::TestSerializer::test_iter_unsigners",
+        "predicted_prob": 0.5988,
+        "min_dep_distance": 99
+      },
+      {
+        "repo_id": "real-itsdangerous",
+        "commit_sha": "e22b3521",
+        "subject": "Signer can accept secret keys",
+        "test_nodeid": "tests/test_itsdangerous/test_serializer.py::TestSerializer::test_serializer_kwargs",
+        "predicted_prob": 0.5988,
+        "min_dep_distance": 99
+      }
+    ]
+  }
+}

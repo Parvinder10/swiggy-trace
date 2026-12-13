@@ -1,0 +1,1 @@
+"""Restaurants service package (synthetic)."""

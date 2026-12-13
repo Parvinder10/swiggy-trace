@@ -1,0 +1,1235 @@
+{
+  "generated_at_utc": "2026-12-14T17:00:34.315303+00:00",
+  "dataset_source": "real_oss",
+  "mixed_with_synthetic": false,
+  "extraction_protocol": "For each non-merge commit touching src/**/*.py, parent commit P was exported via git archive into an isolated temp directory and executed with pytest to obtain baseline pass/fail status. Only the source diff (P -> C -- src/) was applied onto P, and pytest was executed again. Candidate failures (PASSED on P, FAILED on P+src_diff) were re-executed to verify determinism. Unrelated pre-existing failures, flaky/nondeterministic tests, skipped tests, and collection/infra errors were separated and excluded from supervised labels.",
+  "repositories": [
+    {
+      "repo_id": "real-pluggy",
+      "display_name": "pytest-dev/pluggy (Real OSS)",
+      "license": "MIT",
+      "upstream_url": "https://github.com/pytest-dev/pluggy",
+      "rationale": "Pure-Python plugin/hook framework with multi-module src/ layout, 229 fast pytest tests, and rich Git history.",
+      "processed_commits": 35,
+      "infra_commits_skipped": 2,
+      "duplicates_skipped": 0,
+      "label_counts": {
+        "CONFIRMED_PASS": 4419,
+        "CONFIRMED_CHANGE_FAILURE": 14,
+        "UNRELATED_EXISTING_FAILURE": 0,
+        "TEST_INFRASTRUCTURE_FAILURE": 2,
+        "FLAKY_OR_NONDETERMINISTIC": 0,
+        "SKIPPED_OR_UNKNOWN": 0
+      },
+      "commit_summaries": [
+        {
+          "commit_sha": "12880913bf3114f84a5af63b3f6a5ac5c5a6eb7b",
+          "short_sha": "1288091",
+          "committed_at": "2025-12-20T16:28:44+02:00",
+          "subject": "callers: avoid `cast` function call in runtime",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_callers.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 103,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "20d8143f127a4d7526dbbea441857b4b80ec8bdd",
+          "short_sha": "20d8143",
+          "committed_at": "2026-02-25T10:33:37+01:00",
+          "subject": "Fix _remove_plugin to remove all hookimpls and get_hookcallers to deduplicate (#646)",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py",
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 4,
+          "confirmed_failures": 0,
+          "confirmed_passes": 103,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "2c1fd62786aeb465bc17331ff5aee320cb58ad95",
+          "short_sha": "2c1fd62",
+          "committed_at": "2026-04-29T18:05:33+02:00",
+          "subject": "chore: fix coverage report paths (#669)",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 105,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "74876c40efa3137aee8ebf5d53d9542d65a13381",
+          "short_sha": "74876c4",
+          "committed_at": "2026-05-27T09:05:59+02:00",
+          "subject": "Fix varnames to handle Python 3.14 deferred annotations",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 105,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c4e254ca53d02f969c81586dc50c83cc8bb3dea9",
+          "short_sha": "c4e254c",
+          "committed_at": "2026-05-27T09:05:59+02:00",
+          "subject": "Simplify varnames to use code object directly",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 106,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c1dfc0b9ca32355c214883471d15ecc5133cd2b8",
+          "short_sha": "c1dfc0b",
+          "committed_at": "2026-05-27T09:05:59+02:00",
+          "subject": "Fix typo in varnames docstring: 'keywrord' -> 'keyword'",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 106,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "0b7790eb2adf436c6df39c9a2256aa8a31ba3893",
+          "short_sha": "0b7790e",
+          "committed_at": "2026-05-27T09:05:59+02:00",
+          "subject": "Fix varnames to strip self for bound methods without dotted qualname",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 106,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "5631ed96fb7f9f7cec6f981483325236cd5cceee",
+          "short_sha": "5631ed9",
+          "committed_at": "2026-05-27T09:05:59+02:00",
+          "subject": "Improve varnames docstring: use 'parameter' and note keyword-only exclusion",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 107,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "dd20a85e38af556e1c818b03391eab1480438e0c",
+          "short_sha": "dd20a85",
+          "committed_at": "2026-05-27T09:05:59+02:00",
+          "subject": "Warn from varnames for hookspec methods missing self",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 8,
+          "confirmed_failures": 1,
+          "confirmed_passes": 106,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "0258484dc180a0c28705de83783b269f4fed4873",
+          "short_sha": "0258484",
+          "committed_at": "2026-05-27T09:37:41+02:00",
+          "subject": "Address review: DeprecationWarning, add self to test, suppress pytest-timeout",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 3,
+          "confirmed_passes": 114,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "53eeddf56e09fede281ac5f3cd6a6b5a83e1799a",
+          "status": "TEST_INFRASTRUCTURE_FAILURE",
+          "reason": "Patch application error: Target file does not exist in sandbox: src/pluggy/_compat.py"
+        },
+        {
+          "commit_sha": "1a2a8f4eb1df1be118a41caa2fb34b2b4cbe3286",
+          "short_sha": "1a2a8f4",
+          "committed_at": "2026-08-12T07:44:54+02:00",
+          "subject": "[pre-commit.ci] auto fixes from pre-commit.com hooks",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/__init__.py",
+            "src/pluggy/_callers.py",
+            "src/pluggy/_hooks.py",
+            "src/pluggy/_result.py"
+          ],
+          "changed_symbols_count": 11,
+          "confirmed_failures": 0,
+          "confirmed_passes": 120,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "54127a334d52a49d02c77b001ee998d36f7d6037",
+          "short_sha": "54127a3",
+          "committed_at": "2026-08-12T07:44:54+02:00",
+          "subject": "refactor: simplify conditionals flagged by flake8-simplify",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 120,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c7d1880c0a37358e3c60c514226ef0b27f7e47b0",
+          "short_sha": "c7d1880",
+          "committed_at": "2026-08-12T07:44:54+02:00",
+          "subject": "refactor: import Set as AbstractSet",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 120,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "85db9956e0fc5693d8c40847901f0022ca279852",
+          "short_sha": "85db995",
+          "committed_at": "2026-08-12T07:44:54+02:00",
+          "subject": "refactor: stop shadowing the register() name argument",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 120,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "e7454bace8e3d4ea81e6841ff18e6572aedaa9f6",
+          "short_sha": "e7454ba",
+          "committed_at": "2026-08-12T07:44:54+02:00",
+          "subject": "lint: silence B004 where the __call__ attribute is the point",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 120,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "0f2614d1ce5cf00200e1faf7c937f1d9c3346d2a",
+          "short_sha": "0f2614d",
+          "committed_at": "2026-09-09T00:03:09+02:00",
+          "subject": "Point the missing-argument warning at the code making the hook call",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 123,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "cbf58d5c37c8cabff682282665df8b4424cc7fc7",
+          "short_sha": "cbf58d5",
+          "committed_at": "2026-09-12T16:28:33+02:00",
+          "subject": "Avoid triggering property methods when inspecting plugin attribute signatures",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 123,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "6dcbcbce42e3a7304d16c83c7d6a1fc041da8da4",
+          "short_sha": "6dcbcbc",
+          "committed_at": "2026-09-12T16:28:33+02:00",
+          "subject": "Add exception handler to deal with proxy object attrs as well",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 125,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "b2d1c4c5ea423ac629fefa9c45ffe052f7b8d08e",
+          "short_sha": "b2d1c4c",
+          "committed_at": "2026-09-12T16:28:42+02:00",
+          "subject": "remove pydantic-specific logic and support hookspecs too",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 8,
+          "confirmed_failures": 1,
+          "confirmed_passes": 124,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c2899cceea15a72425123e6af44c23f2e303c5d0",
+          "short_sha": "c2899cc",
+          "committed_at": "2026-09-12T16:28:42+02:00",
+          "subject": "swap _attr_is_property arg Any type to object type",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 124,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "b2e3e23f72b62bc9fe277c458253b552208a784a",
+          "short_sha": "b2e3e23",
+          "committed_at": "2026-09-12T16:28:42+02:00",
+          "subject": "Return None instead of falling back to getattr(type(plugin))",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 124,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "09676eef593ee970fbb11ce0e2e7c35ee9d82b88",
+          "short_sha": "09676ee",
+          "committed_at": "2026-09-12T16:28:42+02:00",
+          "subject": "Address review: soften AttributeError comments and add descriptor test",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 124,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c1c39fee9484b806271e74d7024a7ecb53c468cf",
+          "short_sha": "c1c39fe",
+          "committed_at": "2026-09-12T16:28:50+02:00",
+          "subject": "Discover hooks via inspect.getattr_static instead of getattr",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 13,
+          "confirmed_failures": 0,
+          "confirmed_passes": 125,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "aa6e1f43a240b4aea292c576994d214d5aa1d4ff",
+          "short_sha": "aa6e1f4",
+          "committed_at": "2026-09-12T20:40:44+02:00",
+          "subject": "Do not bind callables stored on the plugin instance",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 11,
+          "confirmed_failures": 0,
+          "confirmed_passes": 128,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "3d5417a4eff449e17e5bb3e1545b63cbf0e0c768",
+          "short_sha": "3d5417a",
+          "committed_at": "2026-09-18T14:17:26+03:00",
+          "subject": "Fix `subset_hook_caller` getting confused by `specname`",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 138,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "a031c1c91fdd5e4c684f97c2a0e96cbc7e18835f",
+          "short_sha": "a031c1c",
+          "committed_at": "2026-09-19T14:01:47+03:00",
+          "subject": "Allow hookspecs to declare default values for arguments",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py",
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 9,
+          "confirmed_failures": 0,
+          "confirmed_passes": 139,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "59bab5b63d72d9c05a3e5a3aae04e5eda605a1d7",
+          "short_sha": "59bab5b",
+          "committed_at": "2026-09-23T16:25:27+03:00",
+          "subject": "hooks: improve docstring for HookImpl.kwargnames",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_hooks.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 147,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "51ec4486b9d47da944725b0326a412cf9b7518bf",
+          "short_sha": "51ec448",
+          "committed_at": "2026-09-23T16:54:33+03:00",
+          "subject": "Change precedence of hook call value, hookspec default, hookimpl default",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_callers.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 1,
+          "confirmed_passes": 146,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "d74375236bb4285fdc4c9c5bd2e653a679a950ba",
+          "short_sha": "d743752",
+          "committed_at": "2026-09-23T17:11:56+03:00",
+          "subject": "Reject PluginManager.register(None)",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 147,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "1b23f2e17e84177909a20145c8811cc31b779634",
+          "short_sha": "1b23f2e",
+          "committed_at": "2026-09-24T12:12:13+02:00",
+          "subject": "Make hook tracing defensive about repr and surrogates",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py",
+            "src/pluggy/_tracing.py"
+          ],
+          "changed_symbols_count": 11,
+          "confirmed_failures": 0,
+          "confirmed_passes": 148,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "f75132c15dc7106e5f82a9b5bc2c3f3d90238e6c",
+          "short_sha": "f75132c",
+          "committed_at": "2026-09-24T12:12:13+02:00",
+          "subject": "Keep trace output str-based",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py",
+            "src/pluggy/_tracing.py"
+          ],
+          "changed_symbols_count": 9,
+          "confirmed_failures": 6,
+          "confirmed_passes": 152,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "17d4ee957ffe86e5e65f892fef8898bb2a386d6e",
+          "status": "TEST_INFRASTRUCTURE_FAILURE",
+          "reason": "Patch application error: Target file does not exist in sandbox: src/pluggy/_caller.py"
+        },
+        {
+          "commit_sha": "d5220f7b75a06f7fffedd9cad431ebf9407701a6",
+          "short_sha": "d5220f7",
+          "committed_at": "2026-09-24T18:15:42+02:00",
+          "subject": "Add detail to traced values where str() is ambiguous",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_tracing.py"
+          ],
+          "changed_symbols_count": 11,
+          "confirmed_failures": 2,
+          "confirmed_passes": 159,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "629246ad8a650049869c942f2bbe7466dd460d8d",
+          "short_sha": "629246a",
+          "committed_at": "2026-09-24T19:43:45+02:00",
+          "subject": "Validate all hookimpls before registering a plugin",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 148,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "a4df832005f9cc7a46546d70c394b756267d84e9",
+          "short_sha": "a4df832",
+          "committed_at": "2026-09-24T19:43:45+02:00",
+          "subject": "Verify hookimpls whose spec appears during historic replay",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 149,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "6abdcf6ca167f5d61297b5d86e22f3dd058031b3",
+          "short_sha": "6abdcf6",
+          "committed_at": "2026-09-27T12:10:02+03:00",
+          "subject": "Merge pull request #743 from feiiiiii5/fix-warn-defaulted-args",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/pluggy/_manager.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 165,
+          "flaky_excluded": 0
+        }
+      ]
+    },
+    {
+      "repo_id": "real-itsdangerous",
+      "display_name": "pallets/itsdangerous (Real OSS)",
+      "license": "BSD-3-Clause",
+      "upstream_url": "https://github.com/pallets/itsdangerous",
+      "rationale": "Cryptographic signing library with clean cross-module inheritance (Signer, TimedSerializer, URLSafeSerializer) and 297 pytest tests.",
+      "processed_commits": 30,
+      "infra_commits_skipped": 0,
+      "duplicates_skipped": 0,
+      "label_counts": {
+        "CONFIRMED_PASS": 1323,
+        "CONFIRMED_CHANGE_FAILURE": 3,
+        "UNRELATED_EXISTING_FAILURE": 0,
+        "TEST_INFRASTRUCTURE_FAILURE": 7,
+        "FLAKY_OR_NONDETERMINISTIC": 0,
+        "SKIPPED_OR_UNKNOWN": 2
+      },
+      "commit_summaries": [
+        {
+          "commit_sha": "602915da418ea257608abbfaf25d222766344cd2",
+          "short_sha": "602915d",
+          "committed_at": "2020-04-17T10:09:04-07:00",
+          "subject": "remove simplejson",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py",
+            "src/itsdangerous/_json.py",
+            "src/itsdangerous/jws.py",
+            "src/itsdangerous/serializer.py"
+          ],
+          "changed_symbols_count": 6,
+          "confirmed_failures": 0,
+          "confirmed_passes": 44,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "53f34c9a8fed28aa0f58502001ed2d75d23d3104",
+          "short_sha": "53f34c9",
+          "committed_at": "2020-04-17T12:17:36-07:00",
+          "subject": "deprecate jws",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/jws.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 3,
+          "confirmed_passes": 34,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "526b1ea02934f529606dcbf3c3340ab429dcde04",
+          "short_sha": "526b1ea",
+          "committed_at": "2020-04-17T12:46:35-07:00",
+          "subject": "date_signed is datetime not int",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/timed.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 44,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "e22b352151d767137aa6ee894d135a55d5b3bd14",
+          "short_sha": "e22b352",
+          "committed_at": "2020-04-17T12:54:52-07:00",
+          "subject": "Signer can accept secret keys",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/signer.py"
+          ],
+          "changed_symbols_count": 6,
+          "confirmed_failures": 0,
+          "confirmed_passes": 45,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "9b7b635a46d83288fd91a455c7b5cb402166edb1",
+          "short_sha": "9b7b635",
+          "committed_at": "2020-04-17T12:54:52-07:00",
+          "subject": "Serializer can accept secret keys",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/jws.py",
+            "src/itsdangerous/serializer.py"
+          ],
+          "changed_symbols_count": 8,
+          "confirmed_failures": 0,
+          "confirmed_passes": 45,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "4fef308d571f34eab709c52f689c16eb65a402c1",
+          "short_sha": "4fef308",
+          "committed_at": "2020-05-12T16:13:11-07:00",
+          "subject": "add secret_key compat property",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/serializer.py",
+            "src/itsdangerous/signer.py"
+          ],
+          "changed_symbols_count": 8,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "6b0d0377151e1d3f711bb5be2e976f986b39c428",
+          "short_sha": "6b0d037",
+          "committed_at": "2020-05-12T16:32:11-07:00",
+          "subject": "create a new doc for general concepts",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/serializer.py",
+            "src/itsdangerous/signer.py"
+          ],
+          "changed_symbols_count": 5,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "2fed33e4b9d5d3275dd9461e26554219b173acc9",
+          "short_sha": "2fed33e",
+          "committed_at": "2020-05-12T17:03:46-07:00",
+          "subject": "remove default SHA-512 fallback signer",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/serializer.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c8542fee57d414272ae73833d1db3cff04aabbc8",
+          "short_sha": "c8542fe",
+          "committed_at": "2020-07-01T09:38:25-07:00",
+          "subject": "pre-release version 2.0.0a1",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "aed5b260111c19e91af839c2c64d771c794250a0",
+          "short_sha": "aed5b26",
+          "committed_at": "2020-08-31T11:48:30-07:00",
+          "subject": "add typing with mypy",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/_json.py",
+            "src/itsdangerous/encoding.py",
+            "src/itsdangerous/exc.py",
+            "src/itsdangerous/serializer.py",
+            "src/itsdangerous/signer.py",
+            "src/itsdangerous/timed.py",
+            "src/itsdangerous/url_safe.py"
+          ],
+          "changed_symbols_count": 65,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "6785c5edf4d3c0f4ecc2dfb7ffb8aff40006798a",
+          "short_sha": "6785c5e",
+          "committed_at": "2020-08-31T12:21:26-07:00",
+          "subject": "add typing with mypy",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/serializer.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c23001855d36962ee19e19f9c7286c1b2ec534b8",
+          "short_sha": "c230018",
+          "committed_at": "2021-02-15T08:50:07-08:00",
+          "subject": "prerelease version 2.0.0rc1",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "d9b95143dc84c762b50ac7b3723c74483e40ca7a",
+          "short_sha": "d9b9514",
+          "committed_at": "2021-02-24T10:01:52-08:00",
+          "subject": "consistent typing config",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/timed.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "195e5f77308d5464c085ba77d247c5589afab47f",
+          "short_sha": "195e5f7",
+          "committed_at": "2021-04-15T15:26:01-07:00",
+          "subject": "mention itsdangerous in deprecation message",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/_json.py",
+            "src/itsdangerous/jws.py",
+            "src/itsdangerous/serializer.py"
+          ],
+          "changed_symbols_count": 5,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "4d52c63b40ac361c0ffc7d6ee8d33659a8be6479",
+          "short_sha": "4d52c63",
+          "committed_at": "2021-04-16T07:49:10-07:00",
+          "subject": "release version 2.0.0rc2",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "ca0f59ac73507014729a5857e985229604e5e83b",
+          "short_sha": "ca0f59a",
+          "committed_at": "2021-05-11T13:00:39-07:00",
+          "subject": "release version 2.0.0",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "0f372436f47a85a23023abb510e7cc6bc563c392",
+          "short_sha": "0f37243",
+          "committed_at": "2021-05-11T13:10:42-07:00",
+          "subject": "start version 2.0.1.dev0",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "d21128d16131e77de453570f19958945724ee3be",
+          "short_sha": "d21128d",
+          "committed_at": "2021-05-11T13:11:57-07:00",
+          "subject": "start version 2.1.0.dev0",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "d2250ed8b2185af1ffaea4166b8d114286a95462",
+          "short_sha": "d2250ed",
+          "committed_at": "2021-05-18T07:11:17-07:00",
+          "subject": "mark top-level names as exported",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py",
+            "src/itsdangerous/_json.py"
+          ],
+          "changed_symbols_count": 6,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "41ec419632aae3533ff12838044eeddd9cd1311f",
+          "short_sha": "41ec419",
+          "committed_at": "2021-05-18T07:42:04-07:00",
+          "subject": "allow salt=None again",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/serializer.py",
+            "src/itsdangerous/signer.py"
+          ],
+          "changed_symbols_count": 4,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "eccb31fd83e89a6787884d3e58319965ea459a67",
+          "short_sha": "eccb31f",
+          "committed_at": "2021-05-18T08:03:34-07:00",
+          "subject": "release version 2.0.1",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "d479a75518fbfe12653e6ed38151f3268bce401d",
+          "short_sha": "d479a75",
+          "committed_at": "2021-05-18T08:11:24-07:00",
+          "subject": "start version 2.0.2.dev0",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "fd08baf4409ecd8b23a977235ee0a36cb75d5037",
+          "short_sha": "fd08baf",
+          "committed_at": "2021-10-06T07:52:50-07:00",
+          "subject": "use exception chaining",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/encoding.py",
+            "src/itsdangerous/jws.py",
+            "src/itsdangerous/serializer.py",
+            "src/itsdangerous/url_safe.py"
+          ],
+          "changed_symbols_count": 10,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "506ca21d8cc1d16313270c37b6990c9e7762f68e",
+          "short_sha": "506ca21",
+          "committed_at": "2021-11-05T14:27:53-07:00",
+          "subject": "remove deprecated code",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py",
+            "src/itsdangerous/_json.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 47,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "5b7c2d6d3bda0afcba89ffeb17a9c696681baf89",
+          "short_sha": "5b7c2d6",
+          "committed_at": "2022-02-17T19:25:02-08:00",
+          "subject": "release version 2.1.0",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 36,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "3b762645dab2250933311f8612989a4075100659",
+          "short_sha": "3b76264",
+          "committed_at": "2022-03-09T06:15:52-08:00",
+          "subject": "start version 2.1.1",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 36,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "37f09970fa32a330a6660ded3abdb264086531b5",
+          "short_sha": "37f0997",
+          "committed_at": "2022-03-09T06:17:28-08:00",
+          "subject": "catching year overflow ValueError",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/timed.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 36,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "177196d3a5c7ad37b8ccbd0f88445aced07f1ca0",
+          "short_sha": "177196d",
+          "committed_at": "2022-03-09T07:12:30-08:00",
+          "subject": "catch OSError on Windows",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/timed.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 36,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "ff131477a3bb7e280318ea2046423a3d1193ca9a",
+          "short_sha": "ff13147",
+          "committed_at": "2022-03-09T08:18:36-08:00",
+          "subject": "release version 2.1.1",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 37,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "faa28bccc85ee47a8274536dd3649a0b67d0a75b",
+          "short_sha": "faa28bc",
+          "committed_at": "2022-03-24T07:54:51-07:00",
+          "subject": "start version 2.1.2",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/itsdangerous/__init__.py"
+          ],
+          "changed_symbols_count": 1,
+          "confirmed_failures": 0,
+          "confirmed_passes": 37,
+          "flaky_excluded": 0
+        }
+      ]
+    },
+    {
+      "repo_id": "real-click",
+      "display_name": "pallets/click (Real OSS)",
+      "license": "BSD-3-Clause",
+      "upstream_url": "https://github.com/pallets/click",
+      "rationale": "Large multi-module CLI framework (core, parser, decorators, formatting, types, termui) with 2,597 pytest tests.",
+      "processed_commits": 12,
+      "infra_commits_skipped": 2,
+      "duplicates_skipped": 0,
+      "label_counts": {
+        "CONFIRMED_PASS": 6822,
+        "CONFIRMED_CHANGE_FAILURE": 7,
+        "UNRELATED_EXISTING_FAILURE": 0,
+        "TEST_INFRASTRUCTURE_FAILURE": 2,
+        "FLAKY_OR_NONDETERMINISTIC": 0,
+        "SKIPPED_OR_UNKNOWN": 480
+      },
+      "commit_summaries": [
+        {
+          "commit_sha": "9f0bcdf0d868edfc71435cd0aac2dcc08cf94828",
+          "short_sha": "9f0bcdf",
+          "committed_at": "2026-09-23T20:52:07+04:00",
+          "subject": "Add `Parameter.spec` and deprecate `human_readable_name`",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/core.py"
+          ],
+          "changed_symbols_count": 15,
+          "confirmed_failures": 1,
+          "confirmed_passes": 565,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "f8c5a8efc17d01a9fb10bba961def4c3215ce369",
+          "short_sha": "f8c5a8e",
+          "committed_at": "2026-10-05T13:44:15+02:00",
+          "subject": "Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner`",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/testing.py"
+          ],
+          "changed_symbols_count": 11,
+          "confirmed_failures": 0,
+          "confirmed_passes": 573,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c53d3732b98c764932e146c007146ad402acb229",
+          "short_sha": "c53d373",
+          "committed_at": "2026-10-06T15:54:38+02:00",
+          "subject": "Fix `show_envvar` output for a sequence or an empty `envvar`",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/core.py"
+          ],
+          "changed_symbols_count": 4,
+          "confirmed_failures": 0,
+          "confirmed_passes": 529,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "c4dd0cd968f61d0ee7a163af810bd695ed893ec3",
+          "short_sha": "c4dd0cd",
+          "committed_at": "2026-10-31T16:43:45+04:00",
+          "subject": "Stop passing a deprecated command's help text through `gettext`",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/core.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 531,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "df7fe0b97297d07748dc2f88008e2bd136e0cf43",
+          "short_sha": "df7fe0b",
+          "committed_at": "2026-11-06T09:06:58+04:00",
+          "subject": "Remove issue and PR references outside the changelog",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/_termui_impl.py",
+            "src/click/core.py",
+            "src/click/decorators.py",
+            "src/click/shell_completion.py",
+            "src/click/testing.py"
+          ],
+          "changed_symbols_count": 23,
+          "confirmed_failures": 0,
+          "confirmed_passes": 533,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+          "short_sha": "90a2973",
+          "committed_at": "2026-11-06T11:20:06+04:00",
+          "subject": "Add `context_settings` parameter to `CliRunner.invoke`",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/testing.py"
+          ],
+          "changed_symbols_count": 2,
+          "confirmed_failures": 0,
+          "confirmed_passes": 575,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "af64958a2847c4c0a696af79afcc7d4d7b6136f6",
+          "short_sha": "af64958",
+          "committed_at": "2026-11-11T17:01:38-08:00",
+          "subject": "Rebase changes for parser on main.",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/core.py",
+            "src/click/shell_completion.py"
+          ],
+          "changed_symbols_count": 30,
+          "confirmed_failures": 5,
+          "confirmed_passes": 577,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "7996a89c5a4ce1c451e2e1c9c5a00eb0c844d4ce",
+          "status": "TEST_INFRASTRUCTURE_FAILURE",
+          "reason": "Patched P+src_diff failed collection/infra (exit=2): ched\\tests\\test_compat.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n..\\..\\..\\Programs\\Python\\Python314\\Lib\\importlib\\__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\test_compat.py:12: in <module>\n    from click._textwrap import _truncate_visible\nE   ImportError: cannot import name '_truncate_visible' from 'click._textwrap' (C:\\Users\\parvk\\AppData\\Local\\Temp\\st_real_real-click_4o2a6uqy\\patched\\src\\click\\_textwrap.py)\n=========================== short test summary info ===========================\nERROR tests/test_compat.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n31000 deselected, 1 error in 2.75s\n"
+        },
+        {
+          "commit_sha": "a2b9b2f29580aa253fdbc210718f047a1e98b916",
+          "short_sha": "a2b9b2f",
+          "committed_at": "2026-11-12T16:59:21+04:00",
+          "subject": "Drop support for Python 3.10",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/core.py",
+            "src/click/decorators.py",
+            "src/click/types.py",
+            "src/click/utils.py"
+          ],
+          "changed_symbols_count": 16,
+          "confirmed_failures": 0,
+          "confirmed_passes": 582,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "884772088134d701385458a99bb6da0a5bb80d42",
+          "short_sha": "8847720",
+          "committed_at": "2026-11-14T14:56:29+04:00",
+          "subject": "Use `t.Self` and `catch_warnings()` filter arguments",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/_compat.py",
+            "src/click/_termui_impl.py",
+            "src/click/core.py",
+            "src/click/utils.py"
+          ],
+          "changed_symbols_count": 10,
+          "confirmed_failures": 0,
+          "confirmed_passes": 586,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "34e513b402804d0ab489b586ab3d7eb90a261bda",
+          "short_sha": "34e513b",
+          "committed_at": "2026-11-16T14:22:16+04:00",
+          "subject": "Drop `Sentinel.__copy__` and `__deepcopy__`, test its `object()` values",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/_utils.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 0,
+          "confirmed_passes": 586,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "50b6889be925ae4959814d09749f7fcdfaa9a1ff",
+          "status": "TEST_INFRASTRUCTURE_FAILURE",
+          "reason": "Patched P+src_diff failed collection/infra (exit=2):  test modules/packages have valid Python names.\nTraceback:\n..\\..\\..\\Programs\\Python\\Python314\\Lib\\importlib\\__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\test_parser.py:4: in <module>\n    from click.parser import _OptionParser\nE   ImportError: cannot import name '_OptionParser' from 'click.parser' (C:\\Users\\parvk\\AppData\\Local\\Temp\\st_real_real-click_d7zmceoz\\patched\\src\\click\\parser.py)\n=========================== short test summary info ===========================\nERROR tests/test_deprecations.py - AttributeError: _OptionParser\nERROR tests/test_parser.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!\n31000 deselected, 2 errors in 3.77s\n"
+        },
+        {
+          "commit_sha": "7e2545f4d99bf0233020e6e1c04d2f4e2f46b259",
+          "short_sha": "7e2545f",
+          "committed_at": "2026-11-18T22:59:42-08:00",
+          "subject": "Fix name clash after normalization such that name becomes unreachable",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/core.py"
+          ],
+          "changed_symbols_count": 4,
+          "confirmed_failures": 0,
+          "confirmed_passes": 591,
+          "flaky_excluded": 0
+        },
+        {
+          "commit_sha": "23c6b93077936e08d82f69a65d78deb274e1d6b1",
+          "short_sha": "23c6b93",
+          "committed_at": "2026-11-18T23:18:52-08:00",
+          "subject": "Remove parser deprecations. Make split_arg_string public.",
+          "status": "PROCESSED",
+          "changed_py_files": [
+            "src/click/__init__.py",
+            "src/click/parser.py",
+            "src/click/shell_completion.py"
+          ],
+          "changed_symbols_count": 3,
+          "confirmed_failures": 1,
+          "confirmed_passes": 594,
+          "flaky_excluded": 0
+        }
+      ]
+    }
+  ],
+  "dataset_statistics": {
+    "total_supervised_pairs": 12588,
+    "confirmed_change_failures": 24,
+    "confirmed_passes": 12564,
+    "positive_failure_rate": 0.00191,
+    "pair_duplicates_removed": 0,
+    "missing_values_per_feature": {
+      "change_lines_added": 0,
+      "change_lines_deleted": 0,
+      "change_files_count": 0,
+      "change_symbols_count": 0,
+      "cross_service_blast_radius": 0,
+      "is_same_service": 0,
+      "direct_file_hit": 0,
+      "direct_symbol_hit": 0,
+      "min_dep_distance": 0,
+      "num_paths_to_changed_symbols": 0,
+      "affected_symbol_overlap_ratio": 0,
+      "test_historical_fail_rate": 0,
+      "test_recent_fail_streak": 0,
+      "test_avg_duration_ms": 0,
+      "test_is_integration": 0,
+      "is_pricing_or_payment_critical": 0,
+      "diff_touches_signature_or_return": 0,
+      "diff_touches_constants": 0,
+      "diff_is_comment_or_docstring_only": 0
+    },
+    "zero_missing_values": true
+  }
+}

@@ -1,0 +1,1 @@
+"""Synthetic microservices root package."""

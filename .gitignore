@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime audit logs & generated temporary data
+audit_logs/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Note: data/real_repos/ contains cloned third-party OSS repos used for local extraction.
+# Exclude cloned external repos from commits to keep the repository lightweight.
+data/real_repos/
