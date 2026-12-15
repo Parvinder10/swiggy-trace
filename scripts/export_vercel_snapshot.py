@@ -65,67 +65,106 @@ def main() -> None:
             artifacts_dir=ML_ARTIFACTS_DIR,
             audit_dir=Path(tmp),
         )
+        captured_runs = []
+
         # 1. Real pluggy commit f75132c executed
         pluggy_commits = commits_by_repo.get("real-pluggy", [])
-        f75 = next((c for c in pluggy_commits if c["short_sha"] == "f75132c"), pluggy_commits[0])
-        r1 = orch.start_analysis(
-            AnalyzeRequest(repo_id="real-pluggy", commit_sha=f75["sha"], model_name="random_forest")
-        )
-        rec1 = [p.test_nodeid for p in r1.predictions if p.recommended_for_run]
-        r1_done = orch.submit_approval(
-            r1.run_id,
-            ApprovalRequest(
-                approved_tests=rec1,
-                reviewer="staff-engineer",
-                decision="APPROVE",
-                notes="Pre-captured real pluggy commit sandbox run",
-            ),
-        )
-
-        # 2. Synthetic restaurants surge threshold run executed
-        r2 = orch.start_analysis(
-            AnalyzeRequest(
-                repo_id="synthetic-swiggy-demo",
-                scenario_id="restaurants-surge-threshold",
-                model_name="random_forest",
+        if pluggy_commits:
+            f75 = next((c for c in pluggy_commits if c["short_sha"] == "f75132c"), pluggy_commits[0])
+            r1 = orch.start_analysis(
+                AnalyzeRequest(repo_id="real-pluggy", commit_sha=f75["sha"], model_name="random_forest", collect_coverage=False)
             )
-        )
-        rec2 = [p.test_nodeid for p in r2.predictions if p.recommended_for_run]
-        r2_done = orch.submit_approval(
-            r2.run_id,
-            ApprovalRequest(
-                approved_tests=rec2,
-                reviewer="staff-engineer",
-                decision="APPROVE",
-                notes="Pre-captured synthetic demo run",
-            ),
-        )
-
-        # 3. Synthetic delivery-fee regression run executed
-        r3 = orch.start_analysis(
-            AnalyzeRequest(
-                repo_id="synthetic-swiggy-demo",
-                scenario_id="delivery-fee-regression",
-                model_name="random_forest",
+            rec1 = [p.test_nodeid for p in r1.predictions if p.recommended_for_run]
+            captured_runs.append(
+                orch.submit_approval(
+                    r1.run_id,
+                    ApprovalRequest(
+                        approved_tests=rec1[:20],
+                        reviewer="staff-engineer",
+                        decision="APPROVE",
+                        notes="Pre-captured real pluggy commit sandbox run",
+                    ),
+                ).model_dump()
             )
-        )
-        rec3 = [p.test_nodeid for p in r3.predictions if p.recommended_for_run]
-        r3_done = orch.submit_approval(
-            r3.run_id,
-            ApprovalRequest(
-                approved_tests=rec3,
-                reviewer="staff-engineer",
-                decision="APPROVE",
-                notes="Pre-captured delivery-fee regression demo run",
-            ),
-        )
+
+        # 2. Real itsdangerous commit executed
+        its_commits = commits_by_repo.get("real-itsdangerous", [])
+        if its_commits:
+            ic = its_commits[0]
+            ri = orch.start_analysis(
+                AnalyzeRequest(repo_id="real-itsdangerous", commit_sha=ic["sha"], model_name="random_forest", collect_coverage=False)
+            )
+            reci = [p.test_nodeid for p in ri.predictions if p.recommended_for_run][:15]
+            if reci:
+                captured_runs.append(
+                    orch.submit_approval(
+                        ri.run_id,
+                        ApprovalRequest(
+                            approved_tests=reci,
+                            reviewer="staff-engineer",
+                            decision="APPROVE",
+                            notes="Pre-captured real itsdangerous commit sandbox run",
+                        ),
+                    ).model_dump()
+                )
+            else:
+                captured_runs.append(ri.model_dump())
+
+        # 3. Real click commit (b55b5e2 or head) executed
+        click_commits = commits_by_repo.get("real-click", [])
+        if click_commits:
+            cc = next((c for c in click_commits if c["short_sha"] == "b55b5e2"), click_commits[0])
+            rc = orch.start_analysis(
+                AnalyzeRequest(repo_id="real-click", commit_sha=cc["sha"], model_name="random_forest", collect_coverage=False)
+            )
+            recc = [p.test_nodeid for p in rc.predictions if p.recommended_for_run][:15]
+            if recc:
+                captured_runs.append(
+                    orch.submit_approval(
+                        rc.run_id,
+                        ApprovalRequest(
+                            approved_tests=recc,
+                            reviewer="staff-engineer",
+                            decision="APPROVE",
+                            notes="Pre-captured real click commit sandbox run",
+                        ),
+                    ).model_dump()
+                )
+            else:
+                captured_runs.append(rc.model_dump())
+
+        # 4. Synthetic scenarios executed
+        for sid in ("restaurants-surge-threshold", "delivery-fee-regression", "pricing-coupon-threshold", "delivery-safe-refactor"):
+            rs = orch.start_analysis(
+                AnalyzeRequest(
+                    repo_id="synthetic-swiggy-demo",
+                    scenario_id=sid,
+                    model_name="random_forest",
+                )
+            )
+            recs = [p.test_nodeid for p in rs.predictions if p.recommended_for_run]
+            if recs:
+                captured_runs.append(
+                    orch.submit_approval(
+                        rs.run_id,
+                        ApprovalRequest(
+                            approved_tests=recs,
+                            reviewer="staff-engineer",
+                            decision="APPROVE",
+                            notes=f"Pre-captured synthetic {sid} run",
+                        ),
+                    ).model_dump()
+                )
+            else:
+                captured_runs.append(rs.model_dump())
+
         mlops_snapshot = get_mlops_overview(artifacts_dir=ML_ARTIFACTS_DIR, audit_dir=Path(tmp))
 
     payload = {
         "repositories": repo_list,
         "commitsByRepo": commits_by_repo,
         "scenarios": list_curated_scenarios(SYNTHETIC_REPO_PATH),
-        "runs": [r1_done.model_dump(), r2_done.model_dump(), r3_done.model_dump()],
+        "runs": captured_runs,
         "mlReport": {
             "real_report": real_report,
             "real_provenance": real_prov,
